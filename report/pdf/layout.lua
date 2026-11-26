@@ -32,6 +32,14 @@ function Link(link)
   return link
 end
 
+function Image(image)
+  -- Keep both operating-point panels together on the printed page.
+  if pandoc.utils.stringify(image.caption):match('^Figure 2b%.') then
+    image.attributes.width = '86%'
+  end
+  return image
+end
+
 function Blocks(blocks)
   local result = pandoc.List()
   for _, block in ipairs(blocks) do

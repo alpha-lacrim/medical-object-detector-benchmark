@@ -105,6 +105,22 @@ def test_verify_claims_accepts_cells_aggregations_and_calculations(tmp_path: Pat
     assert verify_claims(manifest_path, project_root=tmp_path) == 3
 
 
+def test_percentage_units_apply_once_to_source_cells_and_calculations(tmp_path: Path) -> None:
+    manifest_path, manifest = _claim_fixture(tmp_path)
+    claim = manifest["claims"][2]
+    claim["manuscript"]["regex"] = r"Difference: (?P<value>\d+\.\d+) points"
+    source = claim["source"]
+    source["operation"] = "subtract"
+    source["operands"][0]["scale"] = 0.01
+    source["operands"][1]["scale"] = 0.01
+    source["scale"] = 100
+    _write(manifest_path, yaml.safe_dump(manifest, sort_keys=False))
+    paper = tmp_path / "report/paper.md"
+    _write(paper, paper.read_text(encoding="utf-8").replace("Ratio: 2.5", "Difference: 6.0 points"))
+
+    assert verify_claims(manifest_path, project_root=tmp_path) == 3
+
+
 def test_verify_claims_rejects_manuscript_value_outside_tolerance(tmp_path: Path) -> None:
     manifest_path, _ = _claim_fixture(tmp_path)
     paper = tmp_path / "report/paper.md"

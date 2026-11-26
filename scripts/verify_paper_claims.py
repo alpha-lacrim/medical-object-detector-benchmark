@@ -122,6 +122,7 @@ def evaluate_source(source: Any, *, root: Path, label: str) -> float:
     if not isinstance(source, dict):
         raise ValueError(f"{label} must be an object")
     kind = source.get("kind")
+    scale = _number(source.get("scale", 1.0), label=f"{label}.scale")
     if kind in {"csv_cell", "csv_mean", "csv_row_count"}:
         path = _relative_path(root, source.get("path"), label=f"{label}.path")
         if not path.is_file():
@@ -133,7 +134,7 @@ def evaluate_source(source: Any, *, root: Path, label: str) -> float:
             label=label,
         )
         if kind == "csv_row_count":
-            return float(len(rows))
+            return scale * len(rows)
         if kind == "csv_mean":
             if not rows:
                 raise ValueError(f"{label} expected one or more CSV rows, found none")
@@ -144,13 +145,13 @@ def evaluate_source(source: Any, *, root: Path, label: str) -> float:
                 _number(row[column], label=f"{label}.{column}[{index}]")
                 for index, row in enumerate(rows)
             ]
-            return sum(values) / len(values)
+            return (sum(values) / len(values)) * scale
         if len(rows) != 1:
             raise ValueError(f"{label} expected exactly one CSV row, found {len(rows)}")
         column = source.get("column")
         if not isinstance(column, str) or column not in rows[0]:
             raise ValueError(f"{label}.column is absent: {column!r}")
-        return _number(rows[0][column], label=f"{label}.{column}")
+        return _number(rows[0][column], label=f"{label}.{column}") * scale
     if kind == "json_value":
         path = _relative_path(root, source.get("path"), label=f"{label}.path")
         if not path.is_file():
@@ -160,7 +161,7 @@ def evaluate_source(source: Any, *, root: Path, label: str) -> float:
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
             raise ValueError(f"cannot parse JSON {path}: {error}") from error
         value = _json_pointer(payload, source.get("pointer"), label=label)
-        return _number(value, label=label)
+        return _number(value, label=label) * scale
     if kind == "calculation":
         operation = source.get("operation")
         operands = source.get("operands")
@@ -184,8 +185,7 @@ def evaluate_source(source: Any, *, root: Path, label: str) -> float:
             result = left * right
         else:
             raise ValueError(f"{label}.operation is unsupported: {operation!r}")
-        scale = source.get("scale", 1.0)
-        return result * _number(scale, label=f"{label}.scale")
+        return result * scale
     raise ValueError(f"{label}.kind is unsupported: {kind!r}")
 
 

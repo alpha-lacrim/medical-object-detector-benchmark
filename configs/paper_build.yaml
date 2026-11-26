@@ -3,7 +3,7 @@ manuscript: report/paper_draft.md
 bibliography: report/references.bib
 output: output/pdf/rsna_vindr_article.pdf
 manifest: report/paper_build_manifest.json
-work_directory: tmp/pdfs/professor-review-2026-11-18/final
+work_directory: tmp/pdfs/professor-review-2026-11-24/final
 header: report/pdf/header.tex
 filter: report/pdf/layout.lua
 repository_url: https://github.com/alpha-lacrim/medical-object-detector-benchmark

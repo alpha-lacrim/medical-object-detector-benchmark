@@ -1,5 +1,38 @@
 # Final submission audit and author-declaration follow-up
 
+## 2026-11-26 supervisor review of the 24 November revision
+
+Figure 1 opens Results on page 10 with the recall each detector could recover
+by changing its cutoff. Section 4.10 explains how the strict VinDr target
+scores a prediction matching only a consolidation annotation. The reported
+other-finding fractions average the five Faster R-CNN runs and the four
+YOLO11s runs with strict false positives.
+
+Table 10 adds a comparison in which the five runs of a detector share the
+deleted references and the two detectors may choose different subsets. At
+0.25 FP/image, the 4,465 possible pairs on VinDr gave a Faster R-CNN recall
+lead of 3.44 to 6.88 percentage points under this rule. Sharing the pair
+between detectors narrowed the range to 3.66 to 5.81 points. Its width fell
+by 37.5% using unrounded endpoints. The range concerns the observed images
+and runs. Four of the five external sampling intervals in Table 7 include zero.
+
+Verification covered the following evidence.
+
+- Independently reconstructed all three ranges from the saved subset-by-run
+  arrays across both cohorts, five budgets and two deletion counts. All
+  endpoints agreed with the public aggregates within 1e-12 recall units.
+- Checked 583 numerical bindings and 52 semantic guards. Verified the
+  130-artifact publication inventory, the 38-file external protocol freeze,
+  the bibliography and all 14 inputs to the PDF build.
+- The full local test suite, including scientific-data checks, passed 585 tests.
+  One test applies only to metadata-only installations and was skipped.
+- Reviewed the 24-page PDF rendered at 100 dpi. Both panels of Figure 2 fit on
+  page 11. Table 10 and Figure 7 fit on page 19. Automated PDF checks passed.
+
+PDF SHA-256: `4a82eca871a6fe2c4e1b60fcabc990018ec4edf29d9fd75bd91662287e13ce16`.
+
+---
+
 ## 2026-11-19 supervisor-review edition
 
 This entry supersedes the PDF descriptions in the dated records below.

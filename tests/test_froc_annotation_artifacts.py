@@ -31,6 +31,30 @@ def test_public_annotation_receipts_and_complete_design():
         assert row.upper <= row.independent_upper + 1e-12
 
 
+def test_sharing_deletions_between_detectors_preserves_the_observed_lead_across_the_grid():
+    summary = json.loads((ROOT / "summary.json").read_text())
+    first, second = summary["detectors"]
+    paired = f"{first}-{second}"
+    exact = pd.read_csv(ROOT / "exact_deletions.csv")
+    groups = exact.groupby(["dataset", "deletions", "budget"])
+    assert set(groups.groups) == {
+        (dataset, q, budget)
+        for dataset in ("internal", "external")
+        for q in (1, 2)
+        for budget in summary["budgets"]
+    }
+    for _, group in groups:
+        rows = group.set_index("entity")
+        assert rows.index.is_unique
+        a, b, joint = (rows.loc[name] for name in (first, second, paired))
+        within_lower, within_upper = a.lower - b.upper, a.upper - b.lower
+        assert joint.independent_lower <= within_lower + 1e-12
+        assert within_lower <= joint.lower + 1e-12
+        assert joint.upper <= within_upper + 1e-12
+        assert within_upper <= joint.independent_upper + 1e-12
+        assert 0 < joint.lower <= joint.upper
+
+
 @pytest.mark.scientific_data
 def test_joint_intervals_and_shared_extrema_from_saved_arrays():
     summary = json.loads((ROOT / "summary.json").read_text())

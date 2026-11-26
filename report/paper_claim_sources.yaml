@@ -521,7 +521,7 @@ claims:
   description: Faster R-CNN observed exact-score sensitivity at 2 false positives per image.
   manuscript:
     section: Operating regime
-    regex: and (?P<value>\d+\.\d+) versus\s+0\.6090 at 2 \(Figure 2\)
+    regex: and (?P<value>\d+\.\d+) versus\s+0\.6090 at 2 \(Figure 3\)
   source:
     kind: csv_cell
     path: results/tables/froc_operating_points_exact_score_v4.csv
@@ -535,7 +535,7 @@ claims:
   description: YOLO11s observed exact-score sensitivity at 2 false positives per image.
   manuscript:
     section: Operating regime
-    regex: 0\.6978 versus\s+(?P<value>\d+\.\d+) at 2 \(Figure 2\)
+    regex: 0\.6978 versus\s+(?P<value>\d+\.\d+) at 2 \(Figure 3\)
   source:
     kind: csv_cell
     path: results/tables/froc_operating_points_exact_score_v4.csv
@@ -574,27 +574,6 @@ claims:
     column: conservative_upper_aggregate_sensitivity
   absolute_tolerance: 5.0e-05
   rounding: 4 decimal places
-- id: approximate_throughput_ratio
-  description: Matched v1 aggregate throughput ratio for two primary frozen checkpoints.
-  manuscript:
-    section: Abstract
-    regex: YOLO11s had (?P<value>\d+\.\d+)-fold higher measured
-  source: &id005
-    kind: calculation
-    operation: divide
-    operands:
-    - kind: csv_cell
-      path: results/tables/inference_timing_v1.csv
-      filters:
-        detector: yolo11s
-      column: fps
-    - kind: csv_cell
-      path: results/tables/inference_timing_v1.csv
-      filters:
-        detector: faster_rcnn
-      column: fps
-  absolute_tolerance: 0.005
-  rounding: 2 decimal places
 - id: approximate_parameter_reduction_percent
   description: YOLO11s parameter reduction relative to Faster R-CNN.
   manuscript:
@@ -3900,132 +3879,61 @@ claims:
     scale: 100
   absolute_tolerance: 0.05
   rounding: displayed precision
-- id: abstract_ap_internal_a
-  manuscript:
-    regex: 'Mean\ AP@0\.50\ fell\ from\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ to\ 0\.002505\ for\ Faster\ R\-CNN\ and\
-
-      from\ 0\.162612\ to\ 0\.000501\ for\ YOLO11s\.'
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: ap50
-    column: internal_a_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
-- id: abstract_ap_external_a
-  manuscript:
-    regex: 'Mean\ AP@0\.50\ fell\ from\ 0\.304224\ to\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ for\ Faster\ R\-CNN\ and\
-
-      from\ 0\.162612\ to\ 0\.000501\ for\ YOLO11s\.'
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: ap50
-    column: external_a_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
-- id: abstract_ap_internal_b
-  manuscript:
-    regex: 'Mean\ AP@0\.50\ fell\ from\ 0\.304224\ to\ 0\.002505\ for\ Faster\ R\-CNN\ and\
-
-      from\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ to\ 0\.000501\ for\ YOLO11s\.'
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: ap50
-    column: internal_b_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
-- id: abstract_ap_external_b
-  manuscript:
-    regex: 'Mean\ AP@0\.50\ fell\ from\ 0\.304224\ to\ 0\.002505\ for\ Faster\ R\-CNN\ and\
-
-      from\ 0\.162612\ to\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ for\ YOLO11s\.'
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: ap50
-    column: external_b_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
 - id: abstract_recall_internal_a
   manuscript:
-    regex: 'historical\-threshold\ recall\ fell\ from\ (?P<value>-?\d[\d,]*(?:\.\d+)?)/0\.194776\
-
-      to\ 0\.018947/0\.004211,\ respectively\.'
+    regex: At the frozen cutoffs, recall fell from (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% to
+    section: Abstract
   source:
     kind: csv_cell
     path: results/vindr_external_v1/statistics/transport_comparison.csv
     filters:
       metric: primary_recall
     column: internal_a_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: abstract_recall_internal_b
   manuscript:
-    regex: 'historical\-threshold\ recall\ fell\ from\ 0\.350746/(?P<value>-?\d[\d,]*(?:\.\d+)?)\
-
-      to\ 0\.018947/0\.004211,\ respectively\.'
+    regex: At the frozen cutoffs,[^\n]+ for Faster R-CNN and from\s+(?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% to [+-]?\d+(?:\.\d+)?%
+      for YOLO11s
+    section: Abstract
   source:
     kind: csv_cell
     path: results/vindr_external_v1/statistics/transport_comparison.csv
     filters:
       metric: primary_recall
     column: internal_b_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: abstract_recall_external_a
   manuscript:
-    regex: 'historical\-threshold\ recall\ fell\ from\ 0\.350746/0\.194776\
-
-      to\ (?P<value>-?\d[\d,]*(?:\.\d+)?)/0\.004211,\ respectively\.'
+    regex: At the frozen cutoffs, recall fell from [+-]?\d+(?:\.\d+)?% to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)%
+      for Faster R-CNN
+    section: Abstract
   source:
     kind: csv_cell
     path: results/vindr_external_v1/statistics/transport_comparison.csv
     filters:
       metric: primary_recall
     column: external_a_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: abstract_recall_external_b
   manuscript:
-    regex: 'historical\-threshold\ recall\ fell\ from\ 0\.350746/0\.194776\
-
-      to\ 0\.018947/(?P<value>-?\d[\d,]*(?:\.\d+)?),\ respectively\.'
+    regex: At the frozen cutoffs,[^\n]+ for Faster R-CNN and from\s+[+-]?\d+(?:\.\d+)?% to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)%
+      for YOLO11s
+    section: Abstract
   source:
     kind: csv_cell
     path: results/vindr_external_v1/statistics/transport_comparison.csv
     filters:
       metric: primary_recall
     column: external_b_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
-- id: abstract_precision_a
-  manuscript:
-    regex: External\ precision\ was\ (?P<value>-?\d[\d,]*(?:\.\d+)?)/0\.004271;
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: primary_precision
-    column: external_a_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
-- id: abstract_precision_b
-  manuscript:
-    regex: External\ precision\ was\ 0\.010830/(?P<value>-?\d[\d,]*(?:\.\d+)?);
-  source:
-    kind: csv_cell
-    path: results/vindr_external_v1/statistics/transport_comparison.csv
-    filters:
-      metric: primary_precision
-    column: external_b_mean
-  absolute_tolerance: 5.0e-07
-  rounding: displayed precision
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: secondary_a_precision
   manuscript:
     regex: 'External\
@@ -5455,7 +5363,7 @@ claims:
 
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ 17\.29\ ms,\ respectively\
 
-      \(Figure\ 3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5472,7 +5380,7 @@ claims:
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ and\ 17\.29\ ms,\
       respectively\
 
-      \(Figure\ 3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5489,7 +5397,7 @@ claims:
       (?P<value>-?\d[\d,]*(?:\.\d+)?)\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ 17\.29\ ms,\
       respectively\
 
-      \(Figure\ 3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5506,7 +5414,7 @@ claims:
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ ms,\
       respectively\
 
-      \(Figure\ 3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5538,7 +5446,20 @@ claims:
 - id: prose_403
   manuscript:
     regex: The\ matched\ throughput\ ratio\ was\ (?P<value>-?\d[\d,]*(?:\.\d+)?)
-  source: *id005
+  source:
+    kind: calculation
+    operation: divide
+    operands:
+    - kind: csv_cell
+      path: results/tables/inference_timing_v1.csv
+      filters:
+        detector: yolo11s
+      column: fps
+    - kind: csv_cell
+      path: results/tables/inference_timing_v1.csv
+      filters:
+        detector: faster_rcnn
+      column: fps
   absolute_tolerance: 0.005
 - id: prose_404
   manuscript:
@@ -6158,8 +6079,7 @@ claims:
 - id: generalization_overlap_a
   manuscript:
     section: Post-hoc external generalization
-    regex: to\ overlap\ with\ another\ local\ finding\ were\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ and\ 0\.377949,\
-      respectively\.
+    regex: overlap with another labeled finding accounted for (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% of
   source:
     kind: csv_cell
     path: results/external_generalization_v1/false_positives_means.csv
@@ -6169,12 +6089,13 @@ claims:
       category: other_local_finding
       quantity: fraction
     column: mean
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: generalization_overlap_b
   manuscript:
     section: Post-hoc external generalization
-    regex: to\ overlap\ with\ another\ local\ finding\ were\ 0\.536561\ and\ (?P<value>[+-]?[\d,]+(?:\.\d+)?),\
-      respectively\.
+    regex: strict false positives for Faster R-CNN and (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% for YOLO11s
   source:
     kind: csv_cell
     path: results/external_generalization_v1/false_positives_means.csv
@@ -6184,11 +6105,13 @@ claims:
       category: other_local_finding
       quantity: fraction
     column: mean
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: generalization_defined_a
   manuscript:
     section: Post-hoc external generalization
-    regex: Those\ fractions\ were\ defined\ for\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ Faster\ R\-CNN\ runs
+    regex: This average included (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) Faster R-CNN runs and
   source:
     kind: csv_cell
     path: results/external_generalization_v1/false_positives_means.csv
@@ -6199,10 +6122,11 @@ claims:
       quantity: fraction
     column: defined_runs
   absolute_tolerance: 0
+  rounding: integer
 - id: generalization_defined_b
   manuscript:
     section: Post-hoc external generalization
-    regex: Faster\ R\-CNN\ runs\ and\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ YOLO11s\ runs;
+    regex: This average included \d+ Faster R-CNN runs and (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\s+YOLO11s runs
   source:
     kind: csv_cell
     path: results/external_generalization_v1/false_positives_means.csv
@@ -6213,6 +6137,7 @@ claims:
       quantity: fraction
     column: defined_runs
   absolute_tolerance: 0
+  rounding: integer
 - id: generalization_weighted_ap_a
   manuscript:
     section: Post-hoc external generalization
@@ -6961,11 +6886,8 @@ claims:
   absolute_tolerance: 0.0005
 - id: repair_v2_abstract_faster_rcnn_threshold_ceiling
   manuscript:
-    section: Threshold repairability
-    regex: 'cutoff\ ceilings\ were\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)/0\.033684;\ unavailable\ retained\
-      geometry\ accounted\
-
-      for\ 0\.431579/0\.818947\ of\ reference\ boxes,\ respectively\.'
+    section: Abstract
+    regex: cutoff fell from [+-]?\d+(?:\.\d+)?% on RSNA\s+to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% on VinDr
   source:
     kind: csv_cell
     path: results/threshold_repairability_v2/intervals.csv
@@ -6975,14 +6897,14 @@ claims:
       budget: '0.25'
       metric: threshold_ceiling
     column: point
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: repair_v2_abstract_yolo11s_threshold_ceiling
   manuscript:
-    section: Threshold repairability
-    regex: 'cutoff\ ceilings\ were\ 0\.086316/(?P<value>[+-]?[\d,]+(?:\.\d+)?);\ unavailable\ retained\
-      geometry\ accounted\
-
-      for\ 0\.431579/0\.818947\ of\ reference\ boxes,\ respectively\.'
+    section: Abstract
+    regex: '% on VinDr for Faster R-CNN and from [+-]?\d+(?:\.\d+)?% to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% for
+      YOLO11s'
   source:
     kind: csv_cell
     path: results/threshold_repairability_v2/intervals.csv
@@ -6992,13 +6914,13 @@ claims:
       budget: '0.25'
       metric: threshold_ceiling
     column: point
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: repair_v2_abstract_faster_rcnn_unavailable_geometry
   manuscript:
-    section: Threshold repairability
-    regex: 'cutoff\ ceilings\ were\ 0\.086316/0\.033684;\ unavailable\ retained\ geometry\ accounted\
-
-      for\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)/0\.818947\ of\ reference\ boxes,\ respectively\.'
+    section: Abstract
+    regex: one-to-one matching left (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% of the VinDr reference
   source:
     kind: csv_cell
     path: results/threshold_repairability_v2/intervals.csv
@@ -7008,13 +6930,13 @@ claims:
       budget: '0.25'
       metric: unavailable_geometry
     column: point
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: repair_v2_abstract_yolo11s_unavailable_geometry
   manuscript:
-    section: Threshold repairability
-    regex: 'cutoff\ ceilings\ were\ 0\.086316/0\.033684;\ unavailable\ retained\ geometry\ accounted\
-
-      for\ 0\.431579/(?P<value>[+-]?[\d,]+(?:\.\d+)?)\ of\ reference\ boxes,\ respectively\.'
+    section: Abstract
+    regex: boxes unmatched for Faster R-CNN and (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% for YOLO11s
   source:
     kind: csv_cell
     path: results/threshold_repairability_v2/intervals.csv
@@ -7024,7 +6946,9 @@ claims:
       budget: '0.25'
       metric: unavailable_geometry
     column: point
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
 - id: repair_v2_geometry_internal_faster_rcnn
   manuscript:
     section: Threshold repairability
@@ -7326,8 +7250,7 @@ claims:
 - id: annotation_v1_table_internal_1_deletions
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ 268\ \|\ \[0\.095131,\ 0\.104120\]\
-      \|\ \[0\.095131,\ 0\.105618\]\ \|
+    regex: ^\| Internal / (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \| 268 \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7337,12 +7260,12 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: deletions
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_internal_1_cases
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 1\ \|\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ \[0\.095131,\ 0\.104120\]\ \|\
-      \[0\.095131,\ 0\.105618\]\ \|
+    regex: ^\| Internal / 1 \| (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7352,12 +7275,12 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: cases
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_internal_1_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 1\ \|\ 268\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.104120\]\ \|\ \[0\.095131,\
-      0\.105618\]\ \|
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7367,12 +7290,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_1_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 1\ \|\ 268\ \|\ \[0\.095131,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\ \|\ \[0\.095131,\
-      0\.105618\]\ \|
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7382,12 +7306,14 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_1_independent_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 1\ \|\ 268\ \|\ \[0\.095131,\ 0\.104120\]\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\
-      0\.105618\]\ \|
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7397,11 +7323,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: independent_lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_1_independent_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 1\ \|\ 268\ \|\ \[0\.095131,\ 0\.104120\]\ \|\ \[0\.095131,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
       \|
   source:
     kind: csv_cell
@@ -7412,12 +7340,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: independent_upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_2_deletions
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ 35,778\ \|\ \[0\.091729,\ 0\.106767\]\
-      \|\ \[0\.091729,\ 0\.109774\]\ \|
+    regex: ^\| Internal / (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \| 35,778 \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7427,12 +7356,12 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: deletions
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_internal_2_cases
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 2\ \|\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ \[0\.091729,\ 0\.106767\]\ \|\
-      \[0\.091729,\ 0\.109774\]\ \|
+    regex: ^\| Internal / 2 \| (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7442,12 +7371,12 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: cases
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_internal_2_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 2\ \|\ 35,778\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.106767\]\ \|\ \[0\.091729,\
-      0\.109774\]\ \|
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7457,12 +7386,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_2_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 2\ \|\ 35,778\ \|\ \[0\.091729,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\ \|\ \[0\.091729,\
-      0\.109774\]\ \|
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7472,12 +7402,14 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_2_independent_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 2\ \|\ 35,778\ \|\ \[0\.091729,\ 0\.106767\]\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\
-      0\.109774\]\ \|
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7487,11 +7419,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: independent_lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_internal_2_independent_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ Internal\ /\ 2\ \|\ 35,778\ \|\ \[0\.091729,\ 0\.106767\]\ \|\ \[0\.091729,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
       \|
   source:
     kind: csv_cell
@@ -7502,12 +7436,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: independent_upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_1_deletions
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ 95\ \|\ \[0\.044681,\ 0\.055319\]\ \|\
-      \[0\.042553,\ 0\.063830\]\ \|
+    regex: ^\| External / (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \| 95 \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7517,12 +7452,12 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: deletions
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_external_1_cases
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 1\ \|\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ \[0\.044681,\ 0\.055319\]\ \|\
-      \[0\.042553,\ 0\.063830\]\ \|
+    regex: ^\| External / 1 \| (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7532,12 +7467,12 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: cases
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_external_1_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 1\ \|\ 95\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.055319\]\ \|\ \[0\.042553,\
-      0\.063830\]\ \|
+    regex: ^\| External / 1 \| [\d,]+ \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7547,12 +7482,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_1_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 1\ \|\ 95\ \|\ \[0\.044681,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\ \|\ \[0\.042553,\
-      0\.063830\]\ \|
+    regex: ^\| External / 1 \| [\d,]+ \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7562,12 +7498,14 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_1_independent_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 1\ \|\ 95\ \|\ \[0\.044681,\ 0\.055319\]\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\
-      0\.063830\]\ \|
+    regex: ^\| External / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7577,11 +7515,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: independent_lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_1_independent_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 1\ \|\ 95\ \|\ \[0\.044681,\ 0\.055319\]\ \|\ \[0\.042553,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\
+    regex: ^\| External / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
       \|
   source:
     kind: csv_cell
@@ -7592,12 +7532,13 @@ claims:
       deletions: '1'
       budget: '0.25'
     column: independent_upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_2_deletions
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ 4,465\ \|\ \[0\.036559,\ 0\.058065\]\
-      \|\ \[0\.032258,\ 0\.075269\]\ \|
+    regex: ^\| External / (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \| 4,465 \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7607,12 +7548,12 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: deletions
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_external_2_cases
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 2\ \|\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\ \|\ \[0\.036559,\ 0\.058065\]\ \|\
-      \[0\.032258,\ 0\.075269\]\ \|
+    regex: ^\| External / 2 \| (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7622,12 +7563,12 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: cases
-  absolute_tolerance: 5.0e-07
+  absolute_tolerance: 0
+  rounding: integer
 - id: annotation_v1_table_external_2_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 2\ \|\ 4,465\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.058065\]\ \|\ \[0\.032258,\
-      0\.075269\]\ \|
+    regex: ^\| External / 2 \| [\d,]+ \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7637,12 +7578,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_2_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 2\ \|\ 4,465\ \|\ \[0\.036559,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\ \|\ \[0\.032258,\
-      0\.075269\]\ \|
+    regex: ^\| External / 2 \| [\d,]+ \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\] \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7652,12 +7594,14 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_2_independent_lower
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 2\ \|\ 4,465\ \|\ \[0\.036559,\ 0\.058065\]\ \|\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\
-      0\.075269\]\ \|
+    regex: ^\| External / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7667,11 +7611,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: independent_lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_table_external_2_independent_upper
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: \|\ External\ /\ 2\ \|\ 4,465\ \|\ \[0\.036559,\ 0\.058065\]\ \|\ \[0\.032258,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\
+    regex: ^\| External / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
       \|
   source:
     kind: csv_cell
@@ -7682,15 +7628,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: independent_upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_abstract_lower
   manuscript:
-    section: Shared-annotation FROC sensitivity
-    regex: '\ under\ two\ shared\
-
-      reference\ deletions\ was\ \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.058065\],\ compared\ with\
-
-      \[0\.032258,\ 0\.075269\]\ when\ edits\ were\ relaxed\ independently\ across\ runs/detectors\.'
+    section: Abstract
+    regex: ahead by (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) to [+-]?\d+(?:\.\d+)? recall percentage points
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7700,15 +7644,13 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: lower
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_abstract_upper
   manuscript:
-    section: Shared-annotation FROC sensitivity
-    regex: '\ under\ two\ shared\
-
-      reference\ deletions\ was\ \[0\.036559,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\],\ compared\ with\
-
-      \[0\.032258,\ 0\.075269\]\ when\ edits\ were\ relaxed\ independently\ across\ runs/detectors\.'
+    section: Abstract
+    regex: ahead by [+-]?\d+(?:\.\d+)? to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) recall percentage points
   source:
     kind: csv_cell
     path: results/froc_annotation_v1/exact_deletions.csv
@@ -7718,45 +7660,9 @@ claims:
       deletions: '2'
       budget: '0.25'
     column: upper
-  absolute_tolerance: 5.0e-07
-- id: annotation_v1_abstract_independent_lower
-  manuscript:
-    section: Shared-annotation FROC sensitivity
-    regex: '\ under\ two\ shared\
-
-      reference\ deletions\ was\ \[0\.036559,\ 0\.058065\],\ compared\ with\
-
-      \[(?P<value>[+-]?[\d,]+(?:\.\d+)?),\ 0\.075269\]\ when\ edits\ were\ relaxed\ independently\ across\
-      runs/detectors\.'
-  source:
-    kind: csv_cell
-    path: results/froc_annotation_v1/exact_deletions.csv
-    filters:
-      dataset: external
-      entity: faster_rcnn-yolo11s
-      deletions: '2'
-      budget: '0.25'
-    column: independent_lower
-  absolute_tolerance: 5.0e-07
-- id: annotation_v1_abstract_independent_upper
-  manuscript:
-    section: Shared-annotation FROC sensitivity
-    regex: '\ under\ two\ shared\
-
-      reference\ deletions\ was\ \[0\.036559,\ 0\.058065\],\ compared\ with\
-
-      \[0\.032258,\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)\]\ when\ edits\ were\ relaxed\ independently\ across\
-      runs/detectors\.'
-  source:
-    kind: csv_cell
-    path: results/froc_annotation_v1/exact_deletions.csv
-    filters:
-      dataset: external
-      entity: faster_rcnn-yolo11s
-      deletions: '2'
-      budget: '0.25'
-    column: independent_upper
-  absolute_tolerance: 5.0e-07
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
 - id: annotation_v1_gap_0
   manuscript:
     section: Shared-annotation FROC sensitivity
@@ -7975,8 +7881,7 @@ claims:
 - id: annotation_v1_width_reduction_1
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: by\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)%\ relative\ to\ independent\ edits,\ for\ both\ single\
-      and\ pair\ deletions\.
+    regex: the range was (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% narrower for both one and two deletions
   source:
     kind: calculation
     operation: percent_reduction
@@ -8023,8 +7928,7 @@ claims:
 - id: annotation_v1_width_reduction_2
   manuscript:
     section: Shared-annotation FROC sensitivity
-    regex: by\ (?P<value>[+-]?[\d,]+(?:\.\d+)?)%\ relative\ to\ independent\ edits,\ for\ both\ single\
-      and\ pair\ deletions\.
+    regex: the range was (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% narrower for both one and two deletions
   source:
     kind: calculation
     operation: percent_reduction
@@ -8068,3 +7972,384 @@ claims:
           budget: '0.25'
         column: lower
   absolute_tolerance: 5.0e-07
+- id: repair_v2_abstract_faster_rcnn_threshold_ceiling_internal
+  manuscript:
+    regex: each run's cutoff fell from (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% on RSNA
+    section: Abstract
+  source:
+    kind: csv_cell
+    path: results/threshold_repairability_v2/intervals.csv
+    filters:
+      dataset: internal
+      detector: faster_rcnn
+      budget: '0.25'
+      metric: threshold_ceiling
+    column: point
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
+- id: repair_v2_abstract_yolo11s_threshold_ceiling_internal
+  manuscript:
+    regex: '% on VinDr for Faster R-CNN and from (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% to [+-]?\d+(?:\.\d+)?% for
+      YOLO11s'
+    section: Abstract
+  source:
+    kind: csv_cell
+    path: results/threshold_repairability_v2/intervals.csv
+    filters:
+      dataset: internal
+      detector: yolo11s
+      budget: '0.25'
+      metric: threshold_ceiling
+    column: point
+    scale: 100
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place
+- id: annotation_abstract_within_lower
+  manuscript:
+    regex: widened that range to\s+(?P<value>[+-]?\d[\d,]*(?:\.\d+)?) to [+-]?\d+(?:\.\d+)? points\.
+    section: Abstract
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_abstract_within_upper
+  manuscript:
+    regex: widened that range to\s+[+-]?\d+(?:\.\d+)? to (?P<value>[+-]?\d[\d,]*(?:\.\d+)?) points\.
+    section: Abstract
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_internal_1_within_lower
+  manuscript:
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: faster_rcnn
+        deletions: '1'
+        budget: '0.25'
+      column: lower
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: yolo11s
+        deletions: '1'
+        budget: '0.25'
+      column: upper
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_internal_1_within_upper
+  manuscript:
+    regex: ^\| Internal / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: faster_rcnn
+        deletions: '1'
+        budget: '0.25'
+      column: upper
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: yolo11s
+        deletions: '1'
+        budget: '0.25'
+      column: lower
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_internal_2_within_lower
+  manuscript:
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_internal_2_within_upper
+  manuscript:
+    regex: ^\| Internal / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: internal
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_external_1_within_lower
+  manuscript:
+    regex: ^\| External / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '1'
+        budget: '0.25'
+      column: lower
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '1'
+        budget: '0.25'
+      column: upper
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_external_1_within_upper
+  manuscript:
+    regex: ^\| External / 1 \| [\d,]+ \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '1'
+        budget: '0.25'
+      column: upper
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '1'
+        budget: '0.25'
+      column: lower
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_external_2_within_lower
+  manuscript:
+    regex: ^\| External / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[(?P<value>[+-]?\d[\d,]*(?:\.\d+)?), [+-]?\d+(?:\.\d+)?\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_v1_table_external_2_within_upper
+  manuscript:
+    regex: ^\| External / 2 \| [\d,]+ \| \[[^\n|]+\] \| \[[+-]?\d+(?:\.\d+)?, (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)\]
+      \|
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: subtract
+    operands:
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: faster_rcnn
+        deletions: '2'
+        budget: '0.25'
+      column: upper
+    - kind: csv_cell
+      path: results/froc_annotation_v1/exact_deletions.csv
+      filters:
+        dataset: external
+        entity: yolo11s
+        deletions: '2'
+        budget: '0.25'
+      column: lower
+    scale: 100
+  absolute_tolerance: 0.005
+  rounding: 2 decimal places
+- id: annotation_between_detector_width_reduction
+  manuscript:
+    regex: range of the recall difference (?P<value>[+-]?\d[\d,]*(?:\.\d+)?)% narrower
+    section: Shared-annotation FROC sensitivity
+  source:
+    kind: calculation
+    operation: percent_reduction
+    operands:
+    - kind: calculation
+      operation: subtract
+      operands:
+      - kind: calculation
+        operation: subtract
+        operands:
+        - kind: csv_cell
+          path: results/froc_annotation_v1/exact_deletions.csv
+          filters:
+            dataset: external
+            entity: faster_rcnn
+            deletions: '2'
+            budget: '0.25'
+          column: upper
+        - kind: csv_cell
+          path: results/froc_annotation_v1/exact_deletions.csv
+          filters:
+            dataset: external
+            entity: yolo11s
+            deletions: '2'
+            budget: '0.25'
+          column: lower
+      - kind: calculation
+        operation: subtract
+        operands:
+        - kind: csv_cell
+          path: results/froc_annotation_v1/exact_deletions.csv
+          filters:
+            dataset: external
+            entity: faster_rcnn
+            deletions: '2'
+            budget: '0.25'
+          column: lower
+        - kind: csv_cell
+          path: results/froc_annotation_v1/exact_deletions.csv
+          filters:
+            dataset: external
+            entity: yolo11s
+            deletions: '2'
+            budget: '0.25'
+          column: upper
+    - kind: calculation
+      operation: subtract
+      operands:
+      - kind: csv_cell
+        path: results/froc_annotation_v1/exact_deletions.csv
+        filters:
+          dataset: external
+          entity: faster_rcnn-yolo11s
+          deletions: '2'
+          budget: '0.25'
+        column: upper
+      - kind: csv_cell
+        path: results/froc_annotation_v1/exact_deletions.csv
+        filters:
+          dataset: external
+          entity: faster_rcnn-yolo11s
+          deletions: '2'
+          budget: '0.25'
+        column: lower
+  absolute_tolerance: 0.05
+  rounding: 1 decimal place

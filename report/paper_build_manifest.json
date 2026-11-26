@@ -7,11 +7,11 @@
   "inputs": [
     {
       "path": "configs/paper_build.yaml",
-      "sha256": "511eb37ff283f1f405a8f853b8ab0e3040699c87395dcd3970eb2131bb8c4200"
+      "sha256": "ba3079627be60aba3ddcc351b2a7b6c80e0bf5aa182cca39fc00fe1ac99af974"
     },
     {
       "path": "report/paper_draft.md",
-      "sha256": "8efde180465b9286ae45ea152ab184b141e75a8bd55191b37a581d7d7201d550"
+      "sha256": "1f8f9af4af4ff19d4443a2e153d3b474e99112849031765c4160861021033528"
     },
     {
       "path": "report/references.bib",
@@ -23,11 +23,15 @@
     },
     {
       "path": "report/pdf/layout.lua",
-      "sha256": "6f523d25dc5df56f607f75edf95ef95fa5c005f78746af9a99981aeed21d6fd5"
+      "sha256": "efc69dad69040216b82bdcecbb81768295954b2d1b30c8e48afb311224ff76f2"
     },
     {
       "path": "scripts/build_paper_pdf.py",
       "sha256": "d06cfdfbd16aed592a319787179b0c0f3ebb82655e72d424854637d94cc72fa9"
+    },
+    {
+      "path": "results/threshold_repairability_v2/repairability.png",
+      "sha256": "220c92a28b754efc9c8dbcb2b640e2a5dabfcef8020e2adc9b8882b30595f3ce"
     },
     {
       "path": "results/figures/precision_recall_curves_n5_sensitivity.png",
@@ -50,10 +54,6 @@
       "sha256": "a16570845ab8a730531b89e77887744814173eb96190ef3d891c567ea4ecfa17"
     },
     {
-      "path": "results/threshold_repairability_v2/repairability.png",
-      "sha256": "220c92a28b754efc9c8dbcb2b640e2a5dabfcef8020e2adc9b8882b30595f3ce"
-    },
-    {
       "path": "results/froc_annotation_v1/domain_gap_certificates.png",
       "sha256": "c67457a3dae350eb9137816b34509248337fb7ca204360c4393a98cc15d4c3a0"
     },
@@ -64,8 +64,8 @@
   ],
   "output": {
     "path": "output/pdf/rsna_vindr_article.pdf",
-    "sha256": "a0b5ec40b7c2b7a62ead04722fbc3b9acc95385a544090b65e79336abf4afdf0",
-    "size_bytes": 1314176
+    "sha256": "4a82eca871a6fe2c4e1b60fcabc990018ec4edf29d9fd75bd91662287e13ce16",
+    "size_bytes": 1316380
   },
   "reproduction": "python -m scripts.build_paper_pdf --config configs/paper_build.yaml",
   "note": "PDF timestamps/tool versions can change byte hashes; scientific content comes only from the canonical source."

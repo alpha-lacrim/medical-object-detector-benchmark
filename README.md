@@ -1184,16 +1184,24 @@ figures and inferential statements to deterministic commands and artifacts.
 
 ## Professor-review manuscript and PDF
 
-The 24-page manuscript was edited for supervisor review on 18-19 November 2026.
-The abstract, introduction, discussion and conclusion now explain the research
-question and findings more directly. The review clarified the one-to-one
-geometric coverage limit and restricted the additional-information claim to
-exact shared-deletion ranges. No scientific result or author declaration changed.
-The [review record](docs/FINAL_SUBMISSION_AUDIT.md) documents the checks and
-preserves the earlier scientific audits. The
-[complete numerical trace](docs/SUBMISSION_NUMERICAL_TRACE.csv) contains all
-579 verified bindings with current manuscript lines. All 24 PDF pages were
-visually reviewed; automated PDF checks found no errors.
+The 24 November 2026 edition opens Results with the limit of cutoff repair.
+At one false positive per four images on average, the best mean recall
+obtainable from the saved boxes fell from 36.6% on RSNA to 8.6% on VinDr for
+Faster R-CNN and from 26.6% to 3.4% for YOLO11s. Section 4.10 pairs VinDr's
+strict label rule with the observed overlap between false positives and other
+annotated findings.
+
+Table 10 asks how much sharing annotations *between detectors* matters when
+the five runs of each detector already share their annotations. On VinDr at
+0.25 FP/image, letting the detectors lose different pairs of reference boxes
+gave Faster R-CNN a recall lead of 3.44 to 6.88 percentage points. Using the same
+pair narrowed the range to 3.66 to 5.81 points, a 37.5% reduction in width.
+These endpoints come from the saved deletion census. The marginal sampling
+intervals for the original annotations are in Table 7.
+
+The [review record](docs/FINAL_SUBMISSION_AUDIT.md) documents the visual and
+scientific checks. The [numerical trace](docs/SUBMISSION_NUMERICAL_TRACE.csv)
+records the source, arithmetic and rounding for all 583 manuscript bindings.
 
 The paper is **ready for supervisor review**. Clinical causality, label
 equivalence, sufficient journal novelty, ethics/consent applicability and the
@@ -1202,6 +1210,7 @@ trained checkpoints unpublished at initial submission.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m scripts.export_paper_trace --manifest report/paper_claim_sources.yaml --output docs/SUBMISSION_NUMERICAL_TRACE.csv
+& .\.venv\Scripts\python.exe -m pytest tests/test_froc_annotation_artifacts.py -q -k sharing_deletions
 & .\.venv\Scripts\python.exe -m ruff check src tests scripts
 & .\.venv\Scripts\python.exe -m ruff format --check src tests scripts
 ```
@@ -1221,8 +1230,8 @@ unchanged), with pdfLaTeX/TeX Live, Latin Modern fonts and Poppler available on 
 uv venv --python .venv/Scripts/python.exe .tools/paper-build
 uv pip install --python .tools/paper-build/Scripts/python.exe -r report/pdf/requirements.txt
 & .tools/paper-build/Scripts/python.exe -m scripts.build_paper_pdf --config configs/paper_build.yaml
-& .tools/paper-build/Scripts/python.exe -m scripts.check_paper_pdf --pdf output/pdf/rsna_vindr_article.pdf --output report/paper_pdf_qa.json --text tmp/pdfs/professor-review-2026-11-18/final/extracted-final.txt
-pdftoppm -r 100 -png output/pdf/rsna_vindr_article.pdf tmp/pdfs/professor-review-2026-11-18/final/page
+& .tools/paper-build/Scripts/python.exe -m scripts.check_paper_pdf --pdf output/pdf/rsna_vindr_article.pdf --output report/paper_pdf_qa.json --text tmp/pdfs/professor-review-2026-11-24/final/extracted-final.txt
+pdftoppm -r 100 -png output/pdf/rsna_vindr_article.pdf tmp/pdfs/professor-review-2026-11-24/final/review-page
 ```
 
 The builder uses Pandoc/citeproc, the versioned formatting filter/header, and
@@ -1587,8 +1596,9 @@ The inventory adds nine v2 artifacts and preserves all 112 previous records.
 The public reports replay byte-exactly from the aggregate tables. The paper
 integration and PDF verification are recorded in
 [the v2 verification note](docs/THRESHOLD_REPAIRABILITY_VERIFICATION_V2.md).
-The [current paper PDF](output/pdf/rsna_vindr_article.pdf) has 22 visually reviewed
-pages and includes the new Table 9/Figure 5. Its evidence links are pinned to
+The 7 November PDF had 22 visually reviewed pages and introduced Table 9 and
+the cutoff-repair figure, now Figure 1 in the [current paper](output/pdf/rsna_vindr_article.pdf).
+Its evidence links were pinned to
 the pushed, CI-passing `c29f863`. All 538 numerical claims and 47 semantic guards
 pass; 541 tests passed across portable and licensed-data scopes. This is an
 author-review revision with bounded computational conclusions.
@@ -1684,8 +1694,9 @@ bound endpoints have marginal joint patient/image/run bootstrap intervals.
 
 The canonical article includes the method and proof sketches, Table 10,
 Figures 6-7 and Supplement S14. The earlier 121 publication-manifest records are
-preserved and nine entries added. The numerical verifier binds 579 values to
-their sources, with explicit semantic guards for the new interpretation limits.
+preserved and nine entries added. The 16 November edition bound 579 values to
+their sources. The [current review record](docs/FINAL_SUBMISSION_AUDIT.md)
+documents the later between-detector comparison and its verification.
 To register this version into a copy of the earlier inventory exactly once:
 
 ```powershell
