@@ -1,0 +1,7 @@
+analysis_id: posthoc_vindr_froc_support_sensitivity_v1
+diagnostic_config: configs/external_failure_isolation_v1.yaml
+diagnostic_summary: results/external_failure_isolation_v1/summary.json
+external_runs: results/vindr_external_v1/inference_summary.json
+collection: data/processed/vindr-cxr-external-v1/failure_isolation_v1/collection.json
+arms: [baseline, lower_floor, higher_cap, expanded]
+public_output: results/froc_support_sensitivity_v1
