@@ -1,5 +1,13 @@
 # Final submission audit and author-declaration follow-up
 
+## December 2026 revision for the supervisor
+
+The [27-page article](../output/pdf/rsna_vindr_article.pdf) and [three-page Persian response](../output/pdf/supervisor_response_fa.pdf) address the ten review points. The related-work comparison is on page 3, the worked rematching example on page 9, the paired annotation ranges on page 14 and the floor/cap experiment on page 16. The appendix begins on page 20.
+
+The [support experiment](FROC_SUPPORT_SENSITIVITY_V1.md) crossed two floors and two caps on identical images for ten checkpoints. A second implementation checked all 200 whole-score upper endpoints. At 0.25 FP/image, even giving all 750 allowable false positives to the 168 inspected images left the expanded VinDr bounds below the original internal means. Exact FROC with expanded support on the full cohort remains unmeasured. The [method audit](SUPERVISOR_METHOD_CHECKS.md) records assumptions, proofs and known-answer tests for ties, shared deletions and reassignment.
+
+Verification covered 605 manuscript claim bindings, all 132 publication inventory entries, the 38-file external freeze, all 14 PDF build inputs and the 15 pinned repository link targets. Rendered pages of both documents were reviewed; Table 8 and the Persian response give the same comparison and distinguish observed estimates from bounds. The build and page-inspection receipts identify the final article. The PDF SHA-256 values are `1fc113281d5f14592a5dccb91908c7dc554ff34f6aa16f8ce1b344b3a955227f` (article) and `3688c297500745e328c42d8fae1c88b6ef5f9b872c1ab29a72f40bbd23f902f3` (response).
+
 ## 2026-11-26 supervisor review of the 24 November revision
 
 Figure 1 opens Results on page 10 with the recall each detector could recover

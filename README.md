@@ -14,6 +14,23 @@ diagnostic system.
 
 ## Research artifact release
 
+### Supervisor revision
+
+The [Persian point-by-point response](output/pdf/supervisor_response_fa.pdf) accompanies the revised article. Its [editable source](report/supervisor_response_fa.html) includes the A4 PDF printing settings.
+
+The [review manuscript](output/pdf/rsna_vindr_article.pdf) examines two questions: how much recall the saved predictions support at a specified false-positive allowance, and how the comparison changes when the same reference objects are omitted for both detectors. Sections 4.4 and 4.5 report the main retrospective analyses. Section 4.8 and Table 8 report the paired candidate-floor and detection-cap experiment. The paper's appendix contains detailed internal benchmarking and timing. Earlier section and table numbers below refer to the editions in which those experiments first appeared.
+
+Run the following from the repository root in the locked scientific environment. The first command requires the authorized local VinDr archive. Supply the directory containing `processed/` when it is outside the checkout.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_froc_support --config configs/froc_support_sensitivity_v1.yaml --data-root D:\vindr-rsna-dataset
+.\.venv\Scripts\python.exe -m pytest -q tests/test_shared_annotation_worked_examples.py
+.\.venv\Scripts\python.exe -m scripts.verify_paper_claims
+.\.venv\Scripts\python.exe -m scripts.verify_scientific_artifacts --manifest results/publication_artifact_manifest.json
+```
+
+The [paired per-run counts](results/froc_support_sensitivity_v1/per_run.csv), [equal-run summaries](results/froc_support_sensitivity_v1/summary.csv), and [proof and software checks](docs/SUPERVISOR_METHOD_CHECKS.md) are public. The ten trained checkpoint binaries and the image-linked VinDr prediction bundles are unpublished. The public aggregates can be checked without them. Exact prediction regeneration requires the matched weights, authorized images and recorded inference environment. Training recipes are in `configs/`, software versions in `pyproject.toml` and `uv.lock`, and the numerical trace in [the claim ledger](docs/SUBMISSION_NUMERICAL_TRACE.csv).
+
 Windows acquisition setup: [GNU Wget for the VinDr-CXR test folder only](docs/VINDR_WGET_WINDOWS.md).
 
 This tree declares release version `2.0.0`. The Python project, importable
@@ -1238,8 +1255,7 @@ The builder uses Pandoc/citeproc, the versioned formatting filter/header, and
 three configured pdfLaTeX passes to resolve cross-references from a fresh build.
 It preserves captions and scientific content, sizes table
 columns for portrait pages, and pins supporting repository links to commit
-`30ec499bce727cd1b57f49fb488d57b12890df37`, the merged repairability and
-shared-annotation evidence supporting Supplements S13-S14. This supporting revision is not a selected submission
+`ad1bec648ab1a6ae240d06878cf8ea40cc77208f`, which includes the original repairability results, the shared-annotation checks and the floor/cap sensitivity evidence. This supporting revision is not a selected submission
 release. The source/output hash receipt is
 [`report/paper_build_manifest.json`](report/paper_build_manifest.json).
 PDF timestamps and tool versions can alter byte hashes; matching scientific

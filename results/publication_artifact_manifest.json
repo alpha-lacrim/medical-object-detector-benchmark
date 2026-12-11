@@ -134,7 +134,9 @@
     "results/froc_annotation_v1/intervals.csv",
     "results/froc_annotation_v1/contrasts.csv",
     "results/froc_annotation_v1/domain_gap_certificates.png",
-    "results/froc_annotation_v1/shared_deletion_ranges.png"
+    "results/froc_annotation_v1/shared_deletion_ranges.png",
+    "results/froc_support_sensitivity_v1/per_run.csv",
+    "results/froc_support_sensitivity_v1/summary.csv"
   ],
   "artifacts": [
     {
@@ -13467,6 +13469,130 @@
       "sha256": "695c67ef762ea5900e1bd9640d6e1301792fefa742f4a6bf1f06d1189ca7b446",
       "study_phase": "Exploratory shared-annotation FROC sensitivity v1",
       "training_required": false
+    },
+    {
+      "path": "results/froc_support_sensitivity_v1/per_run.csv",
+      "sha256": "868221898f09d58b894bf744840a72e04a9cd4a058aa60e0161024fa44e4dbcc",
+      "generating_script": "scripts/evaluate_froc_support.py",
+      "generating_script_sha256": "26140745d1c70cfec660a39530e949b21f0d3a4669426fbafcbdf9b1ea0c10ea",
+      "config": {
+        "path": "configs/froc_support_sensitivity_v1.yaml",
+        "sha256": "2531ea519318109079b8d69171e28889ffaa4bed11f9ee82b9e094b949526adb"
+      },
+      "input_artifacts": [
+        {
+          "path": "results/external_failure_isolation_v1/summary.json",
+          "sha256": "2cced016913cf2c75e89f77cf435ac18c9b358b228679340f8ddbaf2d827945a",
+          "availability": "committed"
+        },
+        {
+          "path": "configs/external_failure_isolation_v1.yaml",
+          "sha256": "298216e59314dd9aac1345cf08b29bfc8c05942b462044d257ad3ff67644f1f6",
+          "availability": "committed"
+        },
+        {
+          "path": "configs/vindr_external_v1.yaml",
+          "sha256": "9516d62b8164ca25794ad0be3ba3f13eec32e29b2377442194a3095b2671a19b",
+          "availability": "committed"
+        }
+      ],
+      "expected_schema": {
+        "type": "csv",
+        "required_columns": [
+          "detector",
+          "seed",
+          "arm",
+          "floor",
+          "cap",
+          "budget",
+          "images",
+          "references",
+          "matched",
+          "recall",
+          "floor_limited",
+          "full_cohort_upper"
+        ],
+        "exact_columns": [
+          "detector",
+          "seed",
+          "arm",
+          "floor",
+          "cap",
+          "budget",
+          "images",
+          "references",
+          "matched",
+          "recall",
+          "floor_limited",
+          "full_cohort_upper"
+        ],
+        "row_count": 200
+      },
+      "study_phase": "Retrospective external candidate-support sensitivity",
+      "reproduction_tier": "authorized_data_replay",
+      "gpu_required": false,
+      "training_required": false,
+      "referenced_results": []
+    },
+    {
+      "path": "results/froc_support_sensitivity_v1/summary.csv",
+      "sha256": "135dbc52a04ee695771c9d4e62aafbee389cc5bff534b45a176e9fc629cb562e",
+      "generating_script": "scripts/evaluate_froc_support.py",
+      "generating_script_sha256": "26140745d1c70cfec660a39530e949b21f0d3a4669426fbafcbdf9b1ea0c10ea",
+      "config": {
+        "path": "configs/froc_support_sensitivity_v1.yaml",
+        "sha256": "2531ea519318109079b8d69171e28889ffaa4bed11f9ee82b9e094b949526adb"
+      },
+      "input_artifacts": [
+        {
+          "path": "results/external_failure_isolation_v1/summary.json",
+          "sha256": "2cced016913cf2c75e89f77cf435ac18c9b358b228679340f8ddbaf2d827945a",
+          "availability": "committed"
+        },
+        {
+          "path": "configs/external_failure_isolation_v1.yaml",
+          "sha256": "298216e59314dd9aac1345cf08b29bfc8c05942b462044d257ad3ff67644f1f6",
+          "availability": "committed"
+        },
+        {
+          "path": "configs/vindr_external_v1.yaml",
+          "sha256": "9516d62b8164ca25794ad0be3ba3f13eec32e29b2377442194a3095b2671a19b",
+          "availability": "committed"
+        }
+      ],
+      "expected_schema": {
+        "type": "csv",
+        "required_columns": [
+          "detector",
+          "arm",
+          "budget",
+          "runs",
+          "images",
+          "references",
+          "mean_matched",
+          "mean_recall",
+          "floor_limited_runs",
+          "mean_full_cohort_upper"
+        ],
+        "exact_columns": [
+          "detector",
+          "arm",
+          "budget",
+          "runs",
+          "images",
+          "references",
+          "mean_matched",
+          "mean_recall",
+          "floor_limited_runs",
+          "mean_full_cohort_upper"
+        ],
+        "row_count": 40
+      },
+      "study_phase": "Retrospective external candidate-support sensitivity",
+      "reproduction_tier": "authorized_data_replay",
+      "gpu_required": false,
+      "training_required": false,
+      "referenced_results": []
     }
   ],
   "publication_extension": {

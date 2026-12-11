@@ -34,7 +34,7 @@ end
 
 function Image(image)
   -- Keep both operating-point panels together on the printed page.
-  if pandoc.utils.stringify(image.caption):match('^Figure 2b%.') then
+  if pandoc.utils.stringify(image.caption):match('^Figure A1b%.') then
     image.attributes.width = '86%'
   end
   return image
@@ -47,7 +47,7 @@ function Blocks(blocks)
       local columns = #block.colspecs
       local caption = nil
       if #result > 0 and result[#result].t == 'Para'
-          and pandoc.utils.stringify(result[#result]):match('^Table %d+%.') then
+          and pandoc.utils.stringify(result[#result]):match('^Table A?%d+%.') then
         caption = result:remove()
       end
       local wide = columns >= 6
@@ -66,9 +66,9 @@ function Blocks(blocks)
       elseif wide then
         local label = caption and pandoc.utils.stringify(caption) or ''
         local widths
-        if label:match('^Table 3%.') then
+        if label:match('^Table A2%.') then
           widths = {0.14, 0.08, 0.16, 0.23, 0.21, 0.18}
-        elseif label:match('^Table 6%.') then
+        elseif label:match('^Table 3%.') then
           widths = {0.18, 0.135, 0.135, 0.135, 0.135, 0.28}
         else
           widths = {0.14, 0.145, 0.145, 0.145, 0.145, 0.28}
@@ -76,9 +76,9 @@ function Blocks(blocks)
         for i = 1, columns do block.colspecs[i][2] = widths[i] end
       end
       local label = caption and pandoc.utils.stringify(caption) or ''
-      local needed = label:match('^Table 2%.') and 16 or 10
+      local needed = label:match('^Table A1%.') and 16 or 10
       -- Keep the short accounting table together; avoid an empty repeated header.
-      if label:match('^Table 9%.') then needed = 18 end
+      if label:match('^Table 5%.') then needed = 18 end
       result:insert(pandoc.RawBlock('latex', '\\begingroup\\Needspace{' .. needed .. '\\baselineskip}'))
       if caption then result:insert(caption) end
       result:insert(block)

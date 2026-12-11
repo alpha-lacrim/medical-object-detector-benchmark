@@ -521,7 +521,7 @@ claims:
   description: Faster R-CNN observed exact-score sensitivity at 2 false positives per image.
   manuscript:
     section: Operating regime
-    regex: and (?P<value>\d+\.\d+) versus\s+0\.6090 at 2 \(Figure 3\)
+    regex: and (?P<value>\d+\.\d+) versus\s+0\.6090 at 2 \(Figure A2\)
   source:
     kind: csv_cell
     path: results/tables/froc_operating_points_exact_score_v4.csv
@@ -535,7 +535,7 @@ claims:
   description: YOLO11s observed exact-score sensitivity at 2 false positives per image.
   manuscript:
     section: Operating regime
-    regex: 0\.6978 versus\s+(?P<value>\d+\.\d+) at 2 \(Figure 3\)
+    regex: 0\.6978 versus\s+(?P<value>\d+\.\d+) at 2 \(Figure A2\)
   source:
     kind: csv_cell
     path: results/tables/froc_operating_points_exact_score_v4.csv
@@ -5363,7 +5363,7 @@ claims:
 
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ 17\.29\ ms,\ respectively\
 
-      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ A3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5380,7 +5380,7 @@ claims:
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ and\ 17\.29\ ms,\
       respectively\
 
-      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ A3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5397,7 +5397,7 @@ claims:
       (?P<value>-?\d[\d,]*(?:\.\d+)?)\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ 17\.29\ ms,\
       respectively\
 
-      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ A3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -5414,7 +5414,7 @@ claims:
       57\.56\ FPS\.\ Pooled\ median\ image\ latencies\ were\ 47\.20\ and\ (?P<value>-?\d[\d,]*(?:\.\d+)?)\ ms,\
       respectively\
 
-      \(Figure\ 4\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
+      \(Figure\ A3\)\.\ The\ table\ pools\ three\ complete\ 100\-image\ repetitions\ per\ frozen\
 
       checkpoint;\ dispersion\ is\ image\-latency\ IQR,\ not\ training\-run\ SD\.'
   source:
@@ -8353,3 +8353,343 @@ claims:
         column: lower
   absolute_tolerance: 0.05
   rounding: 1 decimal place
+- id: support_grid_baseline_faster_rcnn_0_25
+  description: 'Paired support experiment: baseline, faster_rcnn, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 100\ \|\ (?:[\d.]+ \| ){0}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: baseline
+      detector: faster_rcnn
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_baseline_yolo11s_0_25
+  description: 'Paired support experiment: baseline, yolo11s, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 100\ \|\ (?:[\d.]+ \| ){1}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: baseline
+      detector: yolo11s
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_baseline_faster_rcnn_2_0
+  description: 'Paired support experiment: baseline, faster_rcnn, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 100\ \|\ (?:[\d.]+ \| ){2}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: baseline
+      detector: faster_rcnn
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_baseline_yolo11s_2_0
+  description: 'Paired support experiment: baseline, yolo11s, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 100\ \|\ (?:[\d.]+ \| ){3}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: baseline
+      detector: yolo11s
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_lower_floor_faster_rcnn_0_25
+  description: 'Paired support experiment: lower_floor, faster_rcnn, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 100\ \|\ (?:[\d.]+ \| ){0}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: lower_floor
+      detector: faster_rcnn
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_lower_floor_yolo11s_0_25
+  description: 'Paired support experiment: lower_floor, yolo11s, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 100\ \|\ (?:[\d.]+ \| ){1}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: lower_floor
+      detector: yolo11s
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_lower_floor_faster_rcnn_2_0
+  description: 'Paired support experiment: lower_floor, faster_rcnn, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 100\ \|\ (?:[\d.]+ \| ){2}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: lower_floor
+      detector: faster_rcnn
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_lower_floor_yolo11s_2_0
+  description: 'Paired support experiment: lower_floor, yolo11s, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 100\ \|\ (?:[\d.]+ \| ){3}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: lower_floor
+      detector: yolo11s
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_higher_cap_faster_rcnn_0_25
+  description: 'Paired support experiment: higher_cap, faster_rcnn, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 300\ \|\ (?:[\d.]+ \| ){0}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: higher_cap
+      detector: faster_rcnn
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_higher_cap_yolo11s_0_25
+  description: 'Paired support experiment: higher_cap, yolo11s, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 300\ \|\ (?:[\d.]+ \| ){1}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: higher_cap
+      detector: yolo11s
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_higher_cap_faster_rcnn_2_0
+  description: 'Paired support experiment: higher_cap, faster_rcnn, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 300\ \|\ (?:[\d.]+ \| ){2}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: higher_cap
+      detector: faster_rcnn
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_higher_cap_yolo11s_2_0
+  description: 'Paired support experiment: higher_cap, yolo11s, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.00001,\ 300\ \|\ (?:[\d.]+ \| ){3}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: higher_cap
+      detector: yolo11s
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_expanded_faster_rcnn_0_25
+  description: 'Paired support experiment: expanded, faster_rcnn, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 300\ \|\ (?:[\d.]+ \| ){0}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: expanded
+      detector: faster_rcnn
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_expanded_yolo11s_0_25
+  description: 'Paired support experiment: expanded, yolo11s, 0.25 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 300\ \|\ (?:[\d.]+ \| ){1}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: expanded
+      detector: yolo11s
+      budget: '0.25'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_expanded_faster_rcnn_2_0
+  description: 'Paired support experiment: expanded, faster_rcnn, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 300\ \|\ (?:[\d.]+ \| ){2}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: expanded
+      detector: faster_rcnn
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: support_grid_expanded_yolo11s_2_0
+  description: 'Paired support experiment: expanded, yolo11s, 2.0 FP/image, recall percent.'
+  manuscript:
+    section: Table 8
+    regex: ^\|\ 0\.000001,\ 300\ \|\ (?:[\d.]+ \| ){3}(?P<value>[\d.]+) \|
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      arm: expanded
+      detector: yolo11s
+      budget: '2.0'
+    column: mean_recall
+    scale: 100
+  absolute_tolerance: 0.000501
+  rounding: three decimal places in percentage units
+- id: expanded_support_abstract_faster_rcnn
+  description: Widest support comparison, abstract, faster_rcnn.
+  manuscript:
+    regex: full-cohort upper bounds of (?P<value>[\d.]+)%
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      detector: faster_rcnn
+      arm: expanded
+      budget: '0.25'
+    column: mean_full_cohort_upper
+    scale: 100
+  absolute_tolerance: 0.050001
+- id: expanded_support_results_faster_rcnn
+  description: Widest support comparison, results, faster_rcnn.
+  manuscript:
+    regex: the resulting bounds were (?P<value>[\d.]+)%
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      detector: faster_rcnn
+      arm: expanded
+      budget: '0.25'
+    column: mean_full_cohort_upper
+    scale: 100
+  absolute_tolerance: 0.005001
+- id: expanded_support_internal_faster_rcnn
+  description: Widest support comparison, internal, faster_rcnn.
+  manuscript:
+    regex: original RSNA cutoff ceilings of (?P<value>[\d.]+)%
+  source:
+    kind: csv_mean
+    path: results/threshold_repairability_v2/per_run.csv
+    filters:
+      detector: faster_rcnn
+      dataset: internal
+      budget: '0.25'
+    column: threshold_ceiling
+    scale: 100
+  absolute_tolerance: 0.005001
+- id: expanded_support_abstract_yolo11s
+  description: Widest support comparison, abstract, yolo11s.
+  manuscript:
+    regex: full-cohort upper bounds of [\d.]+% and (?P<value>[\d.]+)%
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      detector: yolo11s
+      arm: expanded
+      budget: '0.25'
+    column: mean_full_cohort_upper
+    scale: 100
+  absolute_tolerance: 0.050001
+- id: expanded_support_results_yolo11s
+  description: Widest support comparison, results, yolo11s.
+  manuscript:
+    regex: the resulting bounds were [\d.]+% for Faster R-CNN and (?P<value>[\d.]+)%
+  source:
+    kind: csv_cell
+    path: results/froc_support_sensitivity_v1/summary.csv
+    filters:
+      detector: yolo11s
+      arm: expanded
+      budget: '0.25'
+    column: mean_full_cohort_upper
+    scale: 100
+  absolute_tolerance: 0.005001
+- id: expanded_support_internal_yolo11s
+  description: Widest support comparison, internal, yolo11s.
+  manuscript:
+    regex: original RSNA cutoff ceilings of [\d.]+% and (?P<value>[\d.]+)%
+  source:
+    kind: csv_mean
+    path: results/threshold_repairability_v2/per_run.csv
+    filters:
+      detector: yolo11s
+      dataset: internal
+      budget: '0.25'
+    column: threshold_ceiling
+    scale: 100
+  absolute_tolerance: 0.005001

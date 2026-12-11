@@ -19,30 +19,16 @@ draft-status: "Research manuscript for supervisor review"
 
 ## Abstract
 
-**Background:** When a detector performs poorly on a new dataset, lowering its
-confidence cutoff may recover missed opacities but also admit more false
-positives. We asked how much sensitivity this adjustment could recover from
-the saved predictions, and whether the comparison between detectors would
-survive specified changes to their shared reference annotations.
+**Background:** A detector can miss an opacity because its score is too low or because none of its saved boxes covers the finding. An external comparison also depends on which findings the reference standard includes. We asked how much sensitivity a single score cutoff could recover in each run, and how the difference between detectors would change if both were scored against the same hypothetical omissions.
 
-**Methods:** This retrospective study used 5,000 RSNA radiographs in
-patient-disjoint training, validation, and internal-testing partitions
-(3,500/750/750). Faster R-CNN and YOLO11s used the same source inputs, no
-stochastic augmentation, and a common evaluator. All five training runs per
-detector were retained. A protocol frozen before external inference applied
+**Methods:** This retrospective study used 5,000 RSNA radiographs in patient-disjoint training, validation and test partitions (3,500/750/750). All five runs per detector were retained. A protocol frozen before external inference applied
 the same checkpoints without adaptation to 3,000 VinDr-CXR images, including
-84 images with 95 strict-target boxes. Historical three-run RSNA validation
-thresholds remained primary; five-run selection was post-hoc sensitivity.
-Joint observation/run resampling quantified uncertainty. Exploratory analyses
-measured the best recall available by changing the cutoff and the upper limit
-set by the predicted boxes. For free-response receiver operating characteristic
-(FROC) evaluation, we derived conservative annotation-edit bounds and computed
-exact ranges under shared reference deletions. These calculations used fixed
-predictions; they did not fit a repair or change the clinical labels.
+84 images with 95 strict-target boxes. For each run we compared its best observed recall at a fixed false-positive allowance with the maximum one-to-one matching of its saved boxes. We then deleted every possible single reference and every pair in turn, rematched detections and reapplied the budget. A separate bootstrap resampled patients (RSNA) or images (VinDr) and trained runs. The external protocol preceded inference. The repairability and deletion questions arose after the external loss was observed.
 
 **Results:** With an allowance of one false positive per four images on average,
 the best recall attainable by varying each run's cutoff fell from 36.6% on RSNA
 to 8.6% on VinDr for Faster R-CNN and from 26.6% to 3.4% for YOLO11s.
+Lowering the collection floor tenfold and tripling the detection cap still left full-cohort upper bounds of 22.7% and 12.8%, respectively, at the same allowance.
 Even with scores ignored, one-to-one matching left 43.2% of the VinDr reference
 boxes unmatched for Faster R-CNN and 81.9% for YOLO11s, averaged across runs.
 At the frozen cutoffs, recall fell from 35.1% to 1.9% for Faster R-CNN and from
@@ -53,34 +39,13 @@ detectors left Faster R-CNN ahead by 3.66 to 5.81 recall percentage points acros
 all possible pairs. Allowing each detector its own pair widened that range to
 3.44 to 6.88 points.
 
-**Conclusions:** The false-positive budget and the boxes each detector had saved
-limited how much external recall a cutoff change could recover. Comparing the
-same hypothetical deletions across detectors narrowed the range of their
-observed recall difference. The clinical causes of the external loss remain open.
+**Conclusions:** Neither pipeline recovered its internal recall by changing the cutoff at the stated budget. Separate FROC curves conceal whether the two detectors depend on the same reference objects. Applying each omission to both exposes that dependence while leaving its clinical plausibility open.
 
 ## 1. Introduction
 
-Detector comparisons often summarize performance with average precision (AP)
-and precision or recall at a chosen confidence cutoff. These answer different
-questions: AP summarizes a ranked detection set, whereas a cutoff determines
-which detections are emitted at an operating point. Equal numerical cutoffs
-need not produce equal selectivity across detectors. Prior calibration work
-already identifies this problem and the dependence of detector assessment on
-threshold and metric design [@kuzucu2024calibration].
+A low external recall poses a practical question before a detector is retrained. Would lowering its confidence cutoff recover opacities at an acceptable number of false positives, or do the saved predictions already lack the boxes needed to localize them? A free-response receiver operating characteristic (FROC) curve answers the cutoff question for one reference set. It cannot tell a reader whether two detectors' curves depend on the same lesions.
 
-We examine its practical consequences for localization of the RSNA challenge
-category `Lung Opacity`. The annotations describe possible pneumonia-like
-pulmonary opacities rather than clinically confirmed pneumonia
-[@shih2019rsna]. Our intended use is methodological comparison of research
-pipelines, not diagnosis or patient prioritization.
-
-Our starting observation was severe performance loss when the RSNA-trained
-detectors were applied to VinDr-CXR without adaptation. This led to two
-questions. How much recall could a different confidence cutoff recover while
-respecting a fixed allowance of false positives per image? And how sensitive
-is that conclusion to the reference annotations used to evaluate both models?
-These questions were formulated after the original external results; the
-follow-up analyses are exploratory.
+We encountered both questions when we applied two RSNA-trained detectors to VinDr-CXR. The RSNA challenge marked opacities suspicious for pneumonia, whereas VinDr used a separate local lung-opacity category. An evaluator can specify exactly which label counts in each dataset. The observations still leave open whether the same radiographs would be labeled alike. For this reason we ask what happens to the *between-detector* recall difference when the same reference box is omitted from every evaluation. Holding the predictions fixed lets us distinguish a change of references from an improvement to the detector. We formulated these two analyses after observing the external decline.
 
 We compare Faster R-CNN and YOLO11s using common data, preprocessing and
 evaluation, with stochastic augmentation disabled and five training runs per
@@ -188,43 +153,22 @@ FROC describes lesion localization against false-positive burden
 [@chakraborty2010freeresponse]. These methods provide the basis for our evaluation. The shared-reference
 sensitivity question is addressed separately below.
 
-### 2.5 Error diagnostics and the incremental contribution
+### 2.5 What a shared reference set adds to detector evaluation
 
-TIDE separates detection error types and measures their effects on AP through
-diagnostic corrections [@bolya2020tide]. LRP combines localisation, false-positive
-and false-negative errors and defines an optimal score threshold
-[@oksuz2021lrp]. Calibration research additionally distinguishes probability
-quality from detection accuracy [@kuzucu2024calibration]. These establish that
-error diagnosis and threshold analysis are existing research areas.
+Ordinary FROC gives lesion recall at a specified false-positive allowance for the supplied references. Its two marginal curves do not record which lesions the detectors have in common. If inclusion of a lesion is disputed, both detectors and all their training runs must be evaluated against the same decision about that lesion. The table shows how this question differs from earlier detector and reference-standard studies.
 
-Exact FROC already provides the best retained recall at each FP/image budget.
-Our audit places that endpoint alongside maximum geometric matching and
-joint cross-domain uncertainty, then tests the interpretation using controlled
-changes to saved outputs. It answers a restricted repair question without
-introducing a new accuracy metric, a new invariance theorem, or an empirical
-claim of superiority over TIDE or LRP. No such benchmark comparison was performed.
+| Study or method | What changes in the evaluation? | What is measured? |
+|---|---|---|
+| TIDE [@bolya2020tide] | An oracle corrects one detection-error category at a time. | The change in AP attributable to correcting that category. |
+| LRP and optimal LRP [@oksuz2018lrp; @oksuz2021lrp] | The confidence threshold varies against fixed references. | A combined localization, false-positive and false-negative error, and the threshold that minimizes it. |
+| Noise-Aware Evaluation [@murrugarra2025noise] | A model of annotation-corner discrepancies changes the overlap credited to a predicted box. | Noise-aware IoU and the resulting range of AP. |
+| Reader variability in pulmonary embolism [@zhou2019reference] | Radiologists reread discordant CT findings and establish a consensus reference. | How lesion-level detection performance changes across observed reference readings. |
+| Decision Reliability Profiles [@alzhrani2026drp] | Selected cases are removed from both models' additive test losses. | The fewest case deletions that erase or reverse the observed advantage. |
+| Shared-Annotation FROC (this study) | One or two reference boxes are omitted from every run of both detectors. Images and predictions remain. | The exact range of the between-detector recall difference after rematching and enforcing the FP/image allowance in each run. |
 
-### 2.6 Annotation sensitivity and the scope of the method
+Our contribution is this paired, object-level sensitivity calculation for the specified FROC rule. Removing a reference may change a surviving match and move a score cutoff outside the false-positive allowance. Proposition 2 shows why two complete marginal curves cannot determine the resulting range. The finite deletion scenarios do not assign a probability of error to any clinical annotation.
 
-Annotation-dependent detector rankings are established concerns
-[@lampert2016annotation]. Noise-aware evaluation already derives IoU bounds and
-adjusted AP using a model of annotation-corner discrepancies
-[@murrugarra2025noise]. Influential-subset methods study sensitivity to removing
-observations [@broderick2023amip], and Decision Reliability Profiles give exact
-targeted-deletion comparisons for additive case losses [@alzhrani2026drp].
-We therefore claim neither the first annotation-robustness analysis nor a new
-general matching principle; serial-allocation resource monotonicity is known
-[@ehlers2009allocation].
-
-The problem here is different from perturbing box corners or subtracting
-additive losses: deleting a reference keeps its image and every prediction,
-can alter greedy assignments, changes the recall denominator, and can make
-a formerly feasible score prefix exceed the FP budget. The same annotation
-scenario must apply to all detector runs before comparison. Our restricted
-method combines conservative insertion/deletion envelopes with exact shared
-singleton/pair-deletion extrema and separate sampling uncertainty. Its
-nonredundancy proof concerns information beyond marginal evaluation summaries;
-it does not establish priority over every prior sensitivity method.
+Serial allocation with fixed preferences has established monotonicity properties [@ehlers2009allocation]. Earlier work also examined annotation-dependent rankings [@lampert2016annotation] and sensitivity to removing observations [@broderick2023amip]. Our nonredundancy result concerns the specified FROC rule; it does not establish priority over every prior sensitivity method. We make no empirical claim of superiority over TIDE or LRP. No such benchmark comparison was performed.
 
 ## 3. Materials and Methods
 
@@ -302,6 +246,8 @@ budget framework and data controls were common, but optimization, precision,
 losses, and assignment were not identical. Full configurations are indexed in
 the [implementation record](../docs/SUPPLEMENTARY.md#s8-decisions-limitations-and-reproduction).
 
+Equal nominal batch size per optimizer update did not make the training procedures identical. Gradient accumulation combined gradients across two Faster R-CNN minibatches, while YOLO updated its BatchNorm statistics during a single four-image minibatch. Each architecture was observed with one accepted training recipe, so the effects of normalization, optimizer schedule and training precision cannot be estimated separately. Our same-checkpoint precision check changes the inference path on the same images; it addresses one measurable implementation difference.
+
 ### 3.3 Five retained runs and common evaluation
 
 All five accepted training attempts per detector were retained, including a
@@ -363,6 +309,10 @@ Infiltration, Atelectasis, ILD, global Pneumonia, and other findings were not
 merged. Images without strict-target boxes remained negatives for this task,
 including images with other abnormalities; those findings were not ignore regions.
 
+RSNA asked readers to mark opacities they would suspect of pneumonia in a patient with cough and fever. Readers used frontal radiographs without clinical histories and were instructed to exclude findings such as obvious masses and linear atelectasis. The challenge release retained medium- and high-confidence boxes. A study could therefore be abnormal and still have no target box [@shih2019rsna]. VinDr-CXR gives separate local boxes for lung opacity, consolidation and infiltration. Pneumonia is an image-level diagnostic impression. Three readers independently annotated each test image, then two senior radiologists reviewed their readings and agreed on the released reference [@nguyen2022vindr; @nguyen2021vindrrelease].
+
+We paired the two opacity labels because each provides a radiologist-drawn box for a visible pulmonary opacity. Restricting VinDr to its local `Lung Opacity` class made the overlap rule reproducible and avoided assigning a region from an image-level diagnosis. The target is narrower than pooling all findings that can appear opaque. For example, a detection matching only a `Consolidation` box counts as a false positive under the frozen rule. The mapping establishes a common localization task without establishing that the same films would receive the same boxes from both groups of readers.
+
 The protocol fixed cohort inclusion, ontology, preprocessing, checkpoints,
 endpoints, candidate floor, cap, and both transported threshold policies before
 full external inference. For this original frozen evaluation, no VinDr annotations were used for training,
@@ -409,6 +359,8 @@ intervals too narrow.
 
 ### 3.6 Estimands and uncertainty
 
+Two kinds of variation matter here. A bootstrap interval asks how an estimate varies across sampled observations and trained runs under the stated resampling scheme. A deletion range asks how far that estimate can move on these very images and runs when specified reference boxes are omitted. Each possible deletion enters the census once. Its endpoints are extrema and carry no assigned probabilities. Five fitted models per detector supply only five examples of training variability, however many bootstrap draws we take.
+
 Primary pointwise 95% bootstrap intervals combined patient sampling and
 stochastic training variability [@efron1993bootstrap]. In 2,000 two-stage
 draws, NIH patient groups were sampled with replacement, all examinations of
@@ -447,66 +399,12 @@ reported without retrying or imputing. The post-hoc five-run threshold policy
 and score/emission summaries remain descriptive. Cohorts and predictions were
 never pooled, and no cross-dataset interaction test was performed in that
 original analysis. The later post-hoc change intervals are specified in
-Section 3.9. Labels such
+Section 3.7. Labels such
 as unchanged, strengthened, weakened, and reversed describe observed ordering
 or raw gaps, not significance decisions. Full estimands and all intervals are in
 [Supplementary Section S9](../docs/SUPPLEMENTARY.md#s9-frozen-external-testing-and-transportability).
 
-### 3.7 Standardized implementation timing
-
-The primary timer starts from the same decoded uint8 RGB source image in host
-memory. It includes resize/letterbox, tensor conversion, host-to-device transfer,
-model forward, native postprocessing/NMS, source-coordinate restoration, and
-CPU extraction of boxes, scores, and labels. It excludes disk I/O and decoding.
-CUDA synchronization brackets every timed interval. The protocol uses the
-same 100 test images ranked by SHA256 of seed 17 and filename, batch 1, and
-the frozen seed-17 checkpoint per detector. Three full repetitions alternate
-detector order, each preceded by 10 warm-up images per detector. Model setup,
-fusion, reference inference, and result checking are outside the timer.
-
-The reporting machine was an ASUS ROG Strix G16 with i7-13650HX, 16 GB RAM,
-and RTX 4060 Laptop GPU (8 GB). The environment was Windows, Python 3.11.15,
-Torch 2.6.0+cu124, Torchvision 0.21.0+cu124, Ultralytics 8.4.110, CUDA 12.4,
-cuDNN 90100, and driver 610.47. Explicit inference AMP used verified float16
-convolutions for Faster R-CNN and bfloat16 for YOLO11s. Both models were
-resident; one CPU thread, disabled TF32/cuDNN benchmarking, and deterministic
-algorithms were used. The common floor was 0.001, NMS IoU 0.50, and cap 100.
-
-Timed outputs were checked against ordinary file inference using the same
-explicit AMP and postprocessing. Agreement is not claimed against the
-historical FP32 YOLO evaluation bundles, which remain unchanged. FPS divides
-timed calls by total elapsed time; median and IQR describe image latency.
-Timing repetitions are technical repeats, not independent biological or
-training replicates. Full timing conditions and raw checks are in the
-[compute record](../docs/COMPUTE_TIMING.md). Historical asymmetric timing,
-Pareto panels, training profiles, and incomplete profiler-registered operation
-counts remain supplementary and are not pooled with this timing protocol.
-
-### 3.8 Secondary analyses
-
-Detection-level D-ECE [@kuppers2020calibration] used post-NMS predictions at
-the 0.001 floor and the same IoU-0.50 matcher. Within the one-class stratum,
-confidence, relative center coordinates, width, and height each used five
-equal-width bins. Cells with fewer than eight detections contributed zero;
-all emitted detections remained in the weighting denominator. Thus D-ECE is
-descriptive and support/binning dependent, conditional on the emitted-detection
-population, and excludes missed targets. The existing bin/support/floor
-sensitivity and confidence-only marginal reliability plots are in
-[Supplementary Section S4](../docs/SUPPLEMENTARY.md#s4-calibration-and-exploratory-raw-score-utility).
-No calibration map was fitted; this is not clinical-risk calibration.
-
-Common corruptions, stored-array acquisition/display stress, and Grad-CAM use
-one checkpoint per detector and a fixed 300-image sample; explanation controls
-use a nested 50-image sample. Their methods and results are in
-[Supplementary Sections S5--S6](../docs/SUPPLEMENTARY.md#s5-complete-digital-corruption-and-acquisition-shift-grids).
-They describe synthetic sensitivity and score-associated maps, not external
-transportability or causal explanations. Validation-only F-beta and
-hypothetical linear-loss analyses remain in
-[Supplementary Section S3](../docs/SUPPLEMENTARY.md#s3-operating-point-and-threshold-evidence);
-their thresholds were not applied to test data. Conventional decision-curve
-analysis and clinical net benefit were not evaluated.
-
-### 3.9 Post-hoc external failure and change analyses
+### 3.7 Post-hoc external failure and change analyses
 
 After observing external outcomes, a versioned exploratory protocol reused
 all frozen predictions and historical thresholds. Strict reference boxes were
@@ -545,7 +443,7 @@ marginal and conditional on fixed thresholds, training data and retained
 support. Full definitions, tests and source hashes are in
 [Supplementary Section S11](../docs/SUPPLEMENTARY.md#s11-post-hoc-external-generalization-analysis).
 
-### 3.10 Subsequent controlled implementation diagnostic
+### 3.8 Subsequent controlled implementation diagnostic
 
 A separate exploratory protocol, designed after the preceding results were
 known, compared fixed DICOM-header windowing and a factorial change in the
@@ -561,7 +459,7 @@ estimate full-cohort FP/image. A separate full-cohort control changed only the
 AP evaluation floor on the original saved predictions. The protocol, complete
 arm results and verification are in [Supplementary Section S12](../docs/SUPPLEMENTARY.md#s12-controlled-external-failure-diagnostic).
 
-### 3.11 Fixed-output threshold repairability
+### 3.9 Fixed-output threshold repairability
 
 The exploratory repairability protocol was specified before its new
 computations, with the earlier external results already known. It reused
@@ -612,7 +510,7 @@ at the old numerical floor after score transformation. All original budgets,
 intervention strengths and replicates are retained in
 [Supplementary Section S13](../docs/SUPPLEMENTARY.md#s13-fixed-output-threshold-repairability).
 
-### 3.12 Shared-annotation FROC certificates
+### 3.10 Shared-annotation FROC certificates
 
 This subsequent exploratory protocol kept the image universe, candidate geometry,
 scores, native NMS, floor, cap, classes and IoU cutoff fixed. The canonical greedy
@@ -687,6 +585,8 @@ $[-1,1]$. Comparing A with an identical copy of A has the same marginal curves
 but paired difference zero under every common deletion. This construction also
 preserves geometric matching ranks, proving the information distinction.
 
+For a numerical example, take one image with references A, B and C. At score 0.9 the first candidate can match A or B and prefers A; the next can match only B. A score-0.7 candidate matches only C. With no false positives allowed, recall is initially 3/3. Remove A: the first candidate takes B, the next is a false positive, and the tied 0.9 group must enter together. No nonempty prefix is feasible, so recall is 0/2. Remove C instead and the 0.9 group still yields 2/2. Both omissions leave two reference objects. Their different effects come from rematching and the false-positive constraint.
+
 Joint patient/image/run resampling recomputed the nonlinear universal endpoints
 and coupled domain contrasts. Edit units in a draw are sampled observation
 copies, not an original subject edited across all copies. Intervals are marginal
@@ -694,6 +594,7 @@ percentile intervals for bound endpoints, not simultaneous guarantees. The exact
 deletion census is conditional on the observed cohort/runs and has no claimed
 sampling CI. Independently rematched synthetic examples, exhaustive preference
 cases, ties, caps and a full saved-data replay checked the implementation.
+The [worked examples and proof audit](../docs/SUPERVISOR_METHOD_CHECKS.md) give the expected endpoints after each one- and two-box deletion.
 
 ## 4. Results
 
@@ -705,161 +606,13 @@ Figure 1 shows why a different cutoff recovered so little recall on VinDr.
 Even the best one-to-one assignment of the boxes YOLO11s had saved left most
 external reference boxes unmatched. Faster R-CNN retained more compatible
 boxes, but reaching many of them would also have admitted too many false
-positives. Table 9 gives the estimates and their uncertainty for both cohorts.
+positives. Table 5 gives the estimates and their uncertainty for both cohorts.
 
 ![Figure 1. How much recall could a cutoff change recover? At 0.25 FP/image, panel A shows recall at the best cutoff within budget and the shares limited by the false-positive budget, matching order and saved box geometry. Panel B compares cutoff and geometric ceilings, with marginal intervals from joint resampling. Both panels use the original predictions and reference boxes. The matching-order gap was zero in every baseline run.](../results/threshold_repairability_v2/repairability.png)
 
-### 4.1 Clean internal-testing performance
+The following results first establish the observed loss, then examine cutoff repair and shared reference omissions. Numerical-path and retention experiments test specific explanations after those findings. Detailed internal benchmarking, timing, calibration and explanation protocols are in the supplementary material.
 
-Across the selected cohort,
-median nominal age was 49 years (IQR 36--60; n=4,999), 2,362 studies (47.2%)
-were encoded female and 2,638 (52.8%) male, and 2,363 (47.3%) were AP versus
-2,637 (52.7%) PA. Sex and projection had no missing or other values. Age had no
-missing tags, but all age values lacked encoded units and the single
-out-of-range value was excluded. These are descriptive cohort characteristics;
-no demographic subgroup comparison or fairness inference was performed.
-
-The unified evaluator processed 750 internal-testing images and 268 reference boxes for
-each of 10 frozen checkpoints. Both AP endpoints favored Faster R-CNN. At the
-shared score threshold of 0.25, Faster R-CNN had higher recall and F1, whereas
-YOLO11s had higher precision and slightly higher conditional localization
-among successfully matched detections. YOLO11s conditional IoU and Dice used
-only four defined seeds.
-
-Table 2. Internal-test endpoints at the shared cutoff and on ranked predictions.
-
-| Endpoint | Faster R-CNN, mean +/- SD | YOLO11s, mean +/- SD |
-|---|---:|---:|
-| Precision at 0.25 | 0.1959 +/- 0.0552 (n=5) | **0.2983 +/- 0.1691 (n=5)** |
-| Recall at 0.25 | **0.5799 +/- 0.0911 (n=5)** | 0.0955 +/- 0.0607 (n=5) |
-| F1 at 0.25 | **0.2845 +/- 0.0528 (n=5)** | 0.1427 +/- 0.0868 (n=5) |
-| Conditional matched-box IoU | 0.6749 +/- 0.0065 (n=5) | **0.6985 +/- 0.0157 (n=4)** |
-| Conditional matched-box Dice | 0.8010 +/- 0.0049 (n=5) | **0.8181 +/- 0.0111 (n=4)** |
-| mAP@0.5 | **0.3042 +/- 0.0189 (n=5)** | 0.1626 +/- 0.0162 (n=5) |
-| mAP@0.5:0.95 | **0.0995 +/- 0.0067 (n=5)** | 0.0542 +/- 0.0060 (n=5) |
-
-YOLO11s seed 271 illustrates the distinction between ranking and score scale.
-Its training losses decreased and validation mAP converged normally, while
-internal-testing AP@0.5 and AP@0.5:0.95 were 0.15872 and 0.05558, within the
-other YOLO seed range. Yet its maximum internal-testing confidence was 0.0412735.
-It therefore emitted no detection at 0.25 and contributed observed zeros to
-precision, recall, and F1; matched-box IoU and Dice were mathematically
-undefined. Its low scores changed fixed-threshold behavior without a
-corresponding AP collapse. The run remained in every analysis where its
-endpoint was defined.
-
-### 4.2 Shared thresholds and validation-selected operating points
-
-On the five-run official AP@0.5 curve, Faster R-CNN had higher mean
-interpolated precision at 97 of 101 recall positions, with four ties. COCO AP
-ranking does not depend on the selected single operating threshold, but
-remains conditional on the retained prediction floor and common
-evaluation/post-processing protocol. The higher YOLO11s precision at 0.25
-therefore did not imply a precision advantage at matched recall (Figure 2).
-
-![Figure 2a. Official five-run PR curves. Lines and bands show equal-run mean and sample SD, including the low-score YOLO11s run.](../results/figures/precision_recall_curves_n5_sensitivity.png)
-
-![Figure 2b. Exploratory five-run F1 versus raw threshold. Test-set maxima are descriptive and were not used for threshold selection.](../results/figures/f1_vs_threshold_n5_sensitivity.png)
-
-Historical validation selection used n=3 and chose 0.69 for Faster R-CNN and
-0.05 for YOLO11s. Applying those thresholds unchanged to five test runs gave
-precision/recall/F1 0.3624 +/- 0.0581, 0.3507 +/- 0.0463, and
-0.3511 +/- 0.0184 for Faster R-CNN, versus 0.2524 +/- 0.1418,
-0.1948 +/- 0.1110, and 0.2192 +/- 0.1233 for YOLO11s. Seed 271 also emitted
-no detection at 0.05 and contributed the declared zeros.
-
-The post-hoc validation sensitivity selected 0.70 for Faster R-CNN and 0.01
-for YOLO11s from all five validation runs. Applied unchanged to the test set,
-precision/recall/F1 was 0.3686 +/- 0.0632, 0.3388 +/- 0.0567, and
-0.3458 +/- 0.0222 for Faster R-CNN, versus 0.2631 +/- 0.0360,
-0.2925 +/- 0.0886, and 0.2657 +/- 0.0367 for YOLO11s. Faster R-CNN's mean
-precision, recall, and F1 advantages remained but weakened. Mean FP/image was
-0.2205 versus 0.3104, reversing the historical-threshold ordering. This is
-post-hoc validation sensitivity, not a prospectively frozen operating point.
-
-### 4.3 Internal exact-score false-positive regimes
-
-Five-run FROC sensitivity was higher for Faster R-CNN at each prespecified
-budget: 0.2776 versus 0.1799 at 0.125 FP/image, 0.3664 versus 0.2664 at 0.25,
-0.4858 versus 0.3821 at 0.5, 0.6000 versus 0.5075 at 1, and 0.6978 versus
-0.6090 at 2 (Figure 3). These are descriptive equal-run means; aligned inferential
-intervals are separately available with the transportability analysis.
-
-The 0.00001 candidate floor permits all runs to reach 1 FP/image. YOLO11s
-seed 137 nevertheless ends at 1.9907 FP/image, so the aggregate at 2 FP/image
-remains a lower-bound observation. Assigning that run the mathematical
-maximum sensitivity of 1.0 gives a YOLO11s aggregate upper bound of 0.6963,
-below Faster R-CNN's observed 0.6978. The internal ordering therefore cannot reverse
-under this bound for these frozen runs; this is not a population-level
-uncertainty statement or evidence of a terminal plateau.
-
-![Figure 3. Internal and external observed exact-score FROC, with all five runs and their candidate-floor endpoints. Curves have finite retained support at floor 0.00001 and cap 100. External YOLO11s seed 137 is floor-limited at 1 and 2 FP/image, where the missing-support bound permits reversal. Faster R-CNN cap saturation further limits support; no unrestricted frontier ordering is established.](../results/vindr_external_v1/statistics/internal_external_froc.png)
-
-### 4.4 Training-procedure uncertainty and conditional tests
-
-The table reports the primary training-procedure differences and separately the
-secondary checkpoint-conditional p-values. Differences are Faster R-CNN minus
-YOLO11s; the corresponding absolute endpoint estimates are reported in Section
-4.1. Every row contains 750 images from 323 patient clusters. `Runs A/B`
-gives the eligible Faster R-CNN/YOLO11s trained-run counts.
-
-Table 3. Historical internal uncertainty, with distinct inferential targets.
-
-| Endpoint | Runs A/B | Conditioning | Difference (95% training-procedure CI) | Seed 271 | Holm p, conditional on observed checkpoints |
-|---|---:|---|---:|---|---:|
-| Precision at 0.25 | 5/5 | Unconditional | -0.1024 (-0.2423, 0.0553) | Both runs; YOLO contributes zero | **0.0020** |
-| Recall at 0.25 | 5/5 | Unconditional | 0.4843 (0.3830, 0.5830) | Both runs; YOLO contributes zero | **0.0014** |
-| F1 at 0.25 | 5/5 | Unconditional | 0.1419 (0.0559, 0.2290) | Both runs; YOLO contributes zero | **0.0014** |
-| Conditional IoU | 5/4 | Conditional on a matched detection | -0.0236 (-0.0585, 0.0089) | Faster defined; YOLO undefined | 0.1064 |
-| Conditional Dice | 5/4 | Conditional on a matched detection | -0.0171 (-0.0420, 0.0066) | Faster defined; YOLO undefined | 0.1064 |
-| mAP@0.5 | 5/5 | Unconditional | 0.1416 (0.1013, 0.1845) | Both ranked bundles contribute | **0.0208** |
-| mAP@0.5:0.95 | 5/5 | Unconditional | 0.0453 (0.0313, 0.0599) | Both ranked bundles contribute | **0.0342** |
-
-In Table 3, "Unconditional" means that an endpoint does not condition on a
-matched detection. All intervals still condition on the fixed training data,
-recipe, threshold policy and retained candidate support.
-
-Under the primary estimand, the recall, F1, and both AP intervals remained
-wholly above zero. Fixed-threshold precision did not: its interval crossed
-zero, so it did not support a training-procedure difference. The
-small checkpoint-conditional precision p-value instead says that the observed
-checkpoints favored YOLO11s at the common numerical cutoff across patient
-clusters. The CI and p-value address different sources of uncertainty: the bootstrap
-also includes variation between independently trained runs.
-Conditional localization excluded missed annotations and remained
-inconclusive.
-
-### 4.5 Standardized inference timing
-
-The matched v1 protocol measured Faster R-CNN at 20.91 FPS and YOLO11s at
-57.56 FPS. Pooled median image latencies were 47.20 and 17.29 ms, respectively
-(Figure 4). The table pools three complete 100-image repetitions per frozen
-checkpoint; dispersion is image-latency IQR, not training-run SD.
-
-Table 4. Measured implementation timing and model size on the reporting laptop.
-
-| Matched v1 metric | Faster R-CNN | YOLO11s |
-|---|---:|---:|
-| Total timed elapsed, 300 calls (s) | 14.3466 | 5.2124 |
-| FPS (300 / total elapsed) | 20.91 | 57.56 |
-| Median image latency (ms) | 47.20 | 17.29 |
-| Q1--Q3 image latency (ms) | 46.78--48.00 | 16.68--17.88 |
-| IQR image latency (ms) | 1.22 | 1.19 |
-| Total parameters | 43,256,153 | 9,428,179 |
-| Training-trainable parameters | 43,030,809 | 9,428,163 |
-
-All 600 timed-image checks agreed exactly with ordinary inference in counts,
-category labels, boxes, and scores. These are technical repetitions of one checkpoint per detector, not a new
-training-replicate analysis. The [compute record](../docs/COMPUTE_TIMING.md) provides the full protocol,
-individual repetitions and source measurements.
-
-The matched throughput ratio was 2.75 in favor of YOLO11s, which had 78% fewer
-parameters. This compares measured implementations on one machine, not
-architecture families or clinical workflow speed.
-
-![Figure 4. Matched decoded-host inference timing on the reporting laptop. Three repetitions per primary checkpoint are technical measurements; latency dispersion is not training-run uncertainty.](../results/figures/inference_timing_v1.png)
-
-### 4.6 External cohort and ranking performance
+### 4.1 External cohort and ranking performance
 
 All 3,000 official test images passed the adapter and all ten checkpoint runs
 completed. The strict target occurred in 84 images (2.8%), with 95 boxes;
@@ -869,13 +622,13 @@ not pneumonia prevalence or independent patient counts. They contrast with
 external estimates.
 
 Both AP endpoints retained the direction of the equal-run internal ordering,
-but absolute AP collapsed for both pipelines (Table 5). External AP@0.50
+but absolute AP collapsed for both pipelines (Table 2). External AP@0.50
 contrasts and AP@0.50:0.95 contrasts had positive marginal training-procedure
 intervals. This supports a relative difference under the declared estimand,
 not successful absolute generalization. No particular dataset or numerical
 implementation factor is identified as the cause.
 
-Table 5. Equal-run AP means +/- sample SD (n=5 per detector); external contrasts
+Table 2. Equal-run AP means +/- sample SD (n=5 per detector); external contrasts
 are A minus B with marginal 95% training-procedure intervals.
 
 | Endpoint | RSNA A | RSNA B | VinDr A | VinDr B | External difference [95% CI] |
@@ -883,16 +636,16 @@ are A minus B with marginal 95% training-procedure intervals.
 | AP@0.50 | 0.304224 +/- 0.018896 | 0.162612 +/- 0.016174 | 0.002505 +/- 0.001380 | 0.000501 +/- 0.000272 | 0.002004 [0.000331, 0.006689] |
 | AP@0.50:0.95 | 0.099502 +/- 0.006681 | 0.054168 +/- 0.006030 | 0.000618 +/- 0.000170 | 0.000119 +/- 0.000077 | 0.000499 [0.000075, 0.001719] |
 
-### 4.7 Failure of frozen operating-point transport
+### 4.2 Failure of frozen operating-point transport
 
-Historical RSNA validation thresholds of 0.69/0.05 transported poorly (Table 6).
+Historical RSNA validation thresholds of 0.69/0.05 transported poorly (Table 3).
 External precision, recall, and F1 were near zero for both pipelines. The
 lower external FP/image values accompanied sharply reduced emission and recall;
 they do not establish improvement. All four primary operating-metric contrast
 intervals included zero: neither a positive mean gap nor preserved AP ordering
 establishes the same external ordering at the frozen operating points.
 
-Table 6. Historical n=3 validation-selection policy applied unchanged to all
+Table 3. Historical n=3 validation-selection policy applied unchanged to all
 five runs in each cohort. Values are equal-run means; full sample SDs and run
 counts are in Supplementary Section S9. External contrasts have marginal 95%
 training-procedure intervals. Emission rows are descriptive without intervals.
@@ -929,17 +682,17 @@ missed targets. Historical FP32 versus external bfloat16 YOLO inference was
 examined separately in the secondary sensitivity below; score shifts still
 cannot be assigned to a single dataset or pipeline factor.
 
-![Figure 5. Transport of the frozen historical thresholds, with all retained runs and marginal training-procedure intervals; the separately labeled n=5 validation policy is descriptive post-hoc sensitivity. No VinDr threshold was selected.](../results/vindr_external_v1/statistics/frozen_threshold_transport.png)
+![Figure 2. Transport of the frozen historical thresholds, with all retained runs and marginal training-procedure intervals; the separately labeled n=5 validation policy is descriptive post-hoc sensitivity. No VinDr threshold was selected.](../results/vindr_external_v1/statistics/frozen_threshold_transport.png)
 
-### 4.8 External FROC and uncertainty boundaries
+### 4.3 External FROC and uncertainty boundaries
 
 Observed external FROC means retained the internal direction at every specified
-budget (Figure 3; Table 7), with smaller raw gaps. Four of the five external
+budget (Figure A2; Table 4), with smaller raw gaps. Four of the five external
 contrast intervals included zero; only the interval at 0.25 FP/image was wholly
 positive. These marginal intervals do not establish a simultaneous ordering
 across budgets.
 
-Table 7. External observed exact-score sensitivities (equal-run means, n=5)
+Table 4. External observed exact-score sensitivities (equal-run means, n=5)
 and A-minus-B marginal 95% training-procedure intervals. Asterisks identify
 YOLO11s aggregates containing a floor-limited lower-bound contribution at 1
 and 2 FP/image; the missing-support bound permits reversal there. Faster R-CNN
@@ -962,7 +715,7 @@ Thus, unlike the internal bound, the external missing-support bound does not
 rule out an ordering reversal beyond retained candidates. These are support
 bounds, not confidence bounds; bootstrapping cannot restore unobserved support.
 The floor for these original results remained frozen. The separate post-hoc
-retention diagnostic in Section 4.11 did not replace this analysis.
+retention diagnostic in Section 4.8 did not replace this analysis.
 
 Faster R-CNN reached the collection cap on 3,000/2,635/3,000/3,000/209 images
 for seeds 17/42/137/271/314; no YOLO11s image reached it. This substantial cap
@@ -977,90 +730,13 @@ available in the complete interval table and cannot replace the primary
 training-procedure interpretation. One checkpoint does not represent an entire
 training procedure.
 
-### 4.9 Secondary YOLO numerical-path sensitivity
+### 4.4 Limits of threshold repair on retained outputs
 
-Under the harmonised internal path, mean AP@0.50 was 0.158412 and mean
-AP@0.50:0.95 was 0.053137, compared with historical FP32 means of 0.162612
-and 0.054168. Mean recall was 0.191791 at the historical cutoff and 0.285821
-under the post-hoc policy. Equal-run FROC sensitivity changes ranged from
--0.005970 to +0.002239. Observed internal detector orderings at these endpoints
-were unchanged. Seed 271 retained nonzero AP@0.50 of 0.151761 and a maximum
-score of 0.040771, remaining below the historical cutoff.
-
-These aggregate performance changes were modest, although post-NMS candidate
-composition changed and predictions were not numerically equivalent. Detailed
-score distributions, emissions and box/score agreement are in Supplementary
-Section S10. Harmonisation left severe external performance and operating-point
-transport failure intact; it reduces the numerical-path concern without
-identifying the causes of the remaining cross-dataset differences. Historical
-primary values and their uncertainty analyses remain unchanged.
-
-### 4.10 Post-hoc failure decomposition and domain-change sensitivity
-
-The equal-run fractions of strict reference boxes with compatible candidates
-only below the historical threshold were 0.549474 for Faster R-CNN and
-0.176842 for YOLO11s. Fractions without any retained candidate at IoU at least
-0.25 were 0.181053 and 0.602105, respectively. These describe saved output;
-they cannot distinguish absent proposals from floor, NMS or cap removal.
-
-A prediction matching only a VinDr box labeled `Consolidation`, for example,
-counted as a false positive because `Lung Opacity` was the sole target. At the
-historical cutoffs, overlap with another labeled finding accounted for 53.7% of
-strict false positives for Faster R-CNN and 37.8% for YOLO11s, averaged across
-runs with false positives. This average included 5 Faster R-CNN runs and 4
-YOLO11s runs. The YOLO11s run with no detections contributed zero to the count
-summaries. The overlap identifies where the label rule matters. The clinical
-interpretation of those predictions remains open.
-
-After positive-frequency standardization, mean custom weighted AP was
-0.108684 for Faster R-CNN and 0.055072 for YOLO11s; mean weighted precision
-was 0.086639 and 0.062173, respectively. Recall was unchanged by construction.
-The reweighted values remained well above the external values. This restricted
-case-mix calculation neither attributes a fraction of failure to prevalence
-nor proves stable conditional distributions.
-
-Table 8. Post-hoc external-minus-internal changes and marginal 95% intervals.
-A is Faster R-CNN; B is YOLO11s. The final column is the difference in changes,
-not a subtraction of independently estimated confidence limits. All endpoints
-had 2,000 valid draws and no undefined draws. FROC remains restricted to
-retained support. Larger absolute losses from a higher internal baseline do
-not establish poorer intrinsic architectural robustness.
-
-| Endpoint | A change [95% CI] | B change [95% CI] | A-minus-B change [95% CI] |
-|---|---:|---:|---:|
-| AP50 change | -0.301719 [-0.366983, -0.232342] | -0.162111 [-0.224218, -0.103034] | -0.139607 [-0.179174, -0.101154] |
-| FROC at 0.25 FP/image change | -0.280102 [-0.367012, -0.188567] | -0.232734 [-0.305797, -0.159547] | -0.047368 [-0.105416, 0.023884] |
-| Historical recall change | -0.331799 [-0.411787, -0.240161] | -0.190566 [-0.292613, -0.081589] | -0.141233 [-0.250947, -0.051971] |
-
-Both detectors had negative change intervals at all three endpoints. The
-difference-in-changes interval included zero for FROC, while AP and historical
-recall showed larger absolute decreases for Faster R-CNN. Per-run categories,
-SDs, overlap classes, support diagnostics and prevalence intervals appear in
-Supplementary Section S11. This analysis reused the original thresholds and
-retained candidates; the separate retention controls are reported below.
-
-### 4.11 Controlled retention and display diagnostic
-
-Lowering the collection floor increased YOLO11s' maximum one-to-one coverage
-at canonical match IoU from 0.181053 to 0.324211 (change 0.143158;
-marginal interval [0.082605, 0.210538]). For Faster R-CNN, the combined
-floor/cap change increased coverage by 0.025263 [0.006186, 0.052002].
-None of the retention arms changed historical-threshold recall. Header
-windowing changed retained geometry, but historical-recall change intervals
-included zero for both detectors. On the full external cohort, lowering only
-the AP evaluation floor left mean AP50 at 0.002698 for Faster R-CNN and
-0.000888 for YOLO11s. All arm results, including unchanged and adverse outcomes,
-are retained in Supplementary Section S12. These measurements establish
-sensitivity to the tested controls, without validating a new operating rule
-or explaining the total cross-dataset loss.
-
-### 4.12 Limits of threshold repair on retained outputs
-
-Table 9 gives the estimates plotted in Figure 1. The best external cutoff at the
+Table 5 gives the estimates plotted in Figure 1. The best external cutoff at the
 stated budget recovered far less recall than its internal counterpart for both
 detectors.
 
-Table 9. Recall accounting at 0.25 FP/image: equal-run means [marginal 95% CI],
+Table 5. Recall accounting at 0.25 FP/image: equal-run means [marginal 95% CI],
 rounded to three decimals. Components use original retained candidates and the
 strict reference ontology. The assignment gap was zero in every baseline run;
 the three displayed components therefore sum to one before rounding. Separate
@@ -1094,7 +770,7 @@ null and adverse outcomes are available in
 [S13](../docs/SUPPLEMENTARY.md#s13-fixed-output-threshold-repairability); these software interventions
 validate diagnostic behavior, not the clinical causes of the real shift.
 
-### 4.13 Shared-annotation sensitivity
+### 4.5 Shared-annotation sensitivity
 
 At 0.25 FP/image, the conservative internal-minus-external gap lower bound for
 Faster R-CNN with 20 allowed external reference edits was 0.119461
@@ -1105,9 +781,9 @@ intervals crossed zero. All tested budgets and edit counts, including adverse
 and unresolved results, are retained in S14. Losing a conservative certificate
 does not demonstrate an attainable explanation of the collapse.
 
-![Figure 6. Conditional internal-minus-external recall lower bounds at 0.25 FP/image. Only external references may change; candidates and internal annotations remain fixed. Shading connects marginal bootstrap interval endpoints at the displayed sampling grid, not a simultaneous band. A positive lower bound rules out only the declared reference-edit explanation.](../results/froc_annotation_v1/domain_gap_certificates.png)
+![Figure 3. Conditional internal-minus-external recall lower bounds at 0.25 FP/image. Only external references may change; candidates and internal annotations remain fixed. Shading connects marginal bootstrap interval endpoints at the displayed sampling grid, not a simultaneous band. A positive lower bound rules out only the declared reference-edit explanation.](../results/froc_annotation_v1/domain_gap_certificates.png)
 
-Table 10 separates the effect of sharing annotations between detectors from
+Table 6 separates the effect of sharing annotations between detectors from
 that of sharing them across runs. On VinDr, deleting the same two boxes for
 both detectors made the range of the recall difference 37.5% narrower than
 allowing each detector its own pair, with all five runs of each detector
@@ -1115,7 +791,7 @@ still sharing a pair. Against the wider comparison that allowed every run
 its own subset, the range was 50% narrower for both one and two deletions.
 Both reductions use unrounded endpoints.
 
-Table 10. Faster R-CNN minus YOLO11s recall in percentage points at 0.25 FP/image.
+Table 6. Faster R-CNN minus YOLO11s recall in percentage points at 0.25 FP/image.
 The subset count gives the number of ways to choose one set of $q$ boxes.
 From left to right, a choice applies to all runs of both detectors, to the
 runs of each detector separately, or to a single run. Images and predictions
@@ -1129,21 +805,116 @@ stay fixed.
 | External / 2 | 4,465 | [3.66, 5.81] | [3.44, 6.88] | [3.23, 7.53] |
 
 Faster R-CNN kept its observed lead under every shared single or pair deletion
-in both cohorts at every tested budget. Table 7 addresses a different source
+in both cohorts at every tested budget. Table 4 addresses a different source
 of uncertainty. When we resampled external images and training runs using the
 original annotations, four of the five marginal confidence intervals for the
 detector difference included zero. The deletion ranges describe how the
 comparison changes on these particular images and runs.
 
-![Figure 7. External deletion ranges at 0.25 FP/image under the two outer comparisons in Table 10. The shorter bars use the same deleted boxes for both detectors and every run. The longer bars let each run choose its own boxes. The dashed line gives the original mean recall difference.](../results/froc_annotation_v1/shared_deletion_ranges.png)
+![Figure 4. External deletion ranges at 0.25 FP/image under the two outer comparisons in Table 6. The shorter bars use the same deleted boxes for both detectors and every run. The longer bars let each run choose its own boxes. The dashed line gives the original mean recall difference.](../results/froc_annotation_v1/shared_deletion_ranges.png)
+
+### 4.6 Secondary YOLO numerical-path sensitivity
+
+Under the harmonised internal path, mean AP@0.50 was 0.158412 and mean
+AP@0.50:0.95 was 0.053137, compared with historical FP32 means of 0.162612
+and 0.054168. Mean recall was 0.191791 at the historical cutoff and 0.285821
+under the post-hoc policy. Equal-run FROC sensitivity changes ranged from
+-0.005970 to +0.002239. Observed internal detector orderings at these endpoints
+were unchanged. Seed 271 retained nonzero AP@0.50 of 0.151761 and a maximum
+score of 0.040771, remaining below the historical cutoff.
+
+These aggregate performance changes were modest, although post-NMS candidate
+composition changed and predictions were not numerically equivalent. Detailed
+score distributions, emissions and box/score agreement are in Supplementary
+Section S10. Harmonisation left severe external performance and operating-point
+transport failure intact; it reduces the numerical-path concern without
+identifying the causes of the remaining cross-dataset differences. Historical
+primary values and their uncertainty analyses remain unchanged.
+
+### 4.7 Post-hoc failure decomposition and domain-change sensitivity
+
+The equal-run fractions of strict reference boxes with compatible candidates
+only below the historical threshold were 0.549474 for Faster R-CNN and
+0.176842 for YOLO11s. Fractions without any retained candidate at IoU at least
+0.25 were 0.181053 and 0.602105, respectively. These describe saved output;
+they cannot distinguish absent proposals from floor, NMS or cap removal.
+
+A prediction matching only a VinDr box labeled `Consolidation`, for example,
+counted as a false positive because `Lung Opacity` was the sole target. At the
+historical cutoffs, overlap with another labeled finding accounted for 53.7% of
+strict false positives for Faster R-CNN and 37.8% for YOLO11s, averaged across
+runs with false positives. This average included 5 Faster R-CNN runs and 4
+YOLO11s runs. The YOLO11s run with no detections contributed zero to the count
+summaries. The overlap identifies where the label rule matters. The clinical
+interpretation of those predictions remains open.
+
+After positive-frequency standardization, mean custom weighted AP was
+0.108684 for Faster R-CNN and 0.055072 for YOLO11s; mean weighted precision
+was 0.086639 and 0.062173, respectively. Recall was unchanged by construction.
+The reweighted values remained well above the external values. This restricted
+case-mix calculation neither attributes a fraction of failure to prevalence
+nor proves stable conditional distributions.
+
+Table 7. Post-hoc external-minus-internal changes and marginal 95% intervals.
+A is Faster R-CNN; B is YOLO11s. The final column is the difference in changes,
+not a subtraction of independently estimated confidence limits. All endpoints
+had 2,000 valid draws and no undefined draws. FROC remains restricted to
+retained support. Larger absolute losses from a higher internal baseline do
+not establish poorer intrinsic architectural robustness.
+
+| Endpoint | A change [95% CI] | B change [95% CI] | A-minus-B change [95% CI] |
+|---|---:|---:|---:|
+| AP50 change | -0.301719 [-0.366983, -0.232342] | -0.162111 [-0.224218, -0.103034] | -0.139607 [-0.179174, -0.101154] |
+| FROC at 0.25 FP/image change | -0.280102 [-0.367012, -0.188567] | -0.232734 [-0.305797, -0.159547] | -0.047368 [-0.105416, 0.023884] |
+| Historical recall change | -0.331799 [-0.411787, -0.240161] | -0.190566 [-0.292613, -0.081589] | -0.141233 [-0.250947, -0.051971] |
+
+Both detectors had negative change intervals at all three endpoints. The
+difference-in-changes interval included zero for FROC, while AP and historical
+recall showed larger absolute decreases for Faster R-CNN. Per-run categories,
+SDs, overlap classes, support diagnostics and prevalence intervals appear in
+Supplementary Section S11. This analysis reused the original thresholds and
+retained candidates; the separate retention controls are reported below.
+
+### 4.8 Controlled retention and display diagnostic
+
+We repeated the exact-score FROC comparison on the same 168 VinDr images for every checkpoint. The sample contained all 84 target-positive images and 84 selected negatives. We crossed two collection floors (0.00001 and 0.000001) with two post-NMS caps (100 and 300 boxes per image). Baseline and expanded predictions came from the archived collections. Filtering or truncating the expanded collection supplied the two intermediate settings. We kept whole score ties in each FROC sweep and applied the same five FP/image budgets to each arm.
+
+Table 8. Mean recall (%) across the five runs of each detector in the paired 168-image comparison. Each row gives the candidate floor and the per-image cap. The two budgets shown include the main operating budget and the only budget at which a mean changed.
+
+| Collection setting | Faster R-CNN at 0.25 | YOLO11s at 0.25 | Faster R-CNN at 2 | YOLO11s at 2 |
+|---|---:|---:|---:|---:|
+| 0.00001, 100 | 5.895 | 1.895 | 14.316 | 9.053 |
+| 0.000001, 100 | 5.895 | 1.895 | 14.316 | 9.263 |
+| 0.00001, 300 | 5.895 | 1.895 | 14.316 | 9.053 |
+| 0.000001, 300 | 5.895 | 1.895 | 14.316 | 9.263 |
+
+Mean recalls also agreed across all four settings at 0.125, 0.5 and 1 FP/image. The additional low-score boxes made a small difference for YOLO11s at the most permissive budget. The FP allowance in this comparison uses 168 images as its denominator. The 3,000-image baseline and the paired subset have different proportions of positives, so their recall estimates at a nominally identical budget answer different questions.
+
+The paired sample also bounds the best recall the expanded collection could yield on all 3,000 images. At any common score cutoff, the sample contains every possible true positive because the omitted images have no strict-target boxes. Adding those images can only add false positives. Giving the inspected images the entire allowance of 750 false positives therefore gives an upper bound at 0.25 FP/image on the full cohort. We applied this allowance separately to each run before averaging. With floor 0.000001 and cap 300, the resulting bounds were 22.74% for Faster R-CNN and 12.84% for YOLO11s, below their original RSNA cutoff ceilings of 36.64% and 26.64%. This comparison rules out recovery to those internal means by the tested expansion and cutoff adjustment. The exact expanded full-cohort FROC curve would also require predictions on the omitted negatives.
+
+Across all five budgets, the expanded-support upper bound stayed below the corresponding observed internal mean for each detector. Only one run gained a match in the paired comparison: YOLO11s seed 137 at 2 FP/image. The [support analysis](../docs/FROC_SUPPORT_SENSITIVITY_V1.md) gives the per-budget bounds and the exact replay procedure.
+
+Lowering the collection floor increased YOLO11s' maximum one-to-one coverage
+at canonical match IoU from 0.181053 to 0.324211 (change 0.143158;
+marginal interval [0.082605, 0.210538]). For Faster R-CNN, the combined
+floor/cap change increased coverage by 0.025263 [0.006186, 0.052002].
+None of the retention arms changed historical-threshold recall. Header
+windowing changed retained geometry, but historical-recall change intervals
+included zero for both detectors. On the full external cohort, lowering only
+the AP evaluation floor left mean AP50 at 0.002698 for Faster R-CNN and
+0.000888 for YOLO11s. All arm results, including unchanged and adverse outcomes,
+are retained in Supplementary Section S12. These measurements establish
+sensitivity to the tested controls, without validating a new operating rule
+or explaining the total cross-dataset loss.
 
 ## 5. Discussion
 
 The external loss was not explained by an unsuitable confidence cutoff alone.
 Even the best cutoff chosen retrospectively within the fixed false-positive
-budget left recall far below internal performance. Many reference opacities
-had no sufficiently overlapping box among the saved predictions. Lowering a
-cutoff can admit an existing box, but it cannot create the missing one.
+budget left recall far below internal performance. Even the best one-to-one
+assignment left many reference opacities unmatched. Lowering a cutoff can
+admit an existing box. It cannot create a missing box or make one candidate
+count for two reference objects.
 
 The two detectors reached this limit in different ways. Faster R-CNN retained
 more compatible geometry externally, but false positives earlier in the score
@@ -1159,7 +930,7 @@ justification.
 The apparent gap could also depend on which opacities were included among
 the reference boxes. With internal annotations and all predictions fixed,
 the conditional domain-gap bounds remained positive at the edit budgets
-reported in Section 4.13.
+reported in Section 4.5.
 They do not establish that those edit budgets are clinically plausible,
 that the annotations are correct, or that acquisition shift caused the
 remaining loss. The exact deletion analysis shows what happens when both
@@ -1168,7 +939,7 @@ five runs shared one set of boxes, allowing the two detectors to use different
 sets widened the range of their observed recall difference.
 
 This dependence is the methodological contribution. The counterexample in
-Section 3.12 shows that complete individual FROC curves do not determine the
+Section 3.10 shows that complete individual FROC curves do not determine the
 paired shared-deletion range. The method therefore supplies information absent
 from those summaries. Its ingredients include established matching properties
 and exhaustive enumeration; the contribution is their use for a shared-reference
@@ -1205,6 +976,8 @@ also did not establish improved threshold recall. These results concern the
 specific interventions tested, not every possible preprocessing or numerical
 choice.
 
+The sources differ in who was imaged and how the images were obtained. The NIH collection used for RSNA included adults and children and both frontal projections. In our internal test split, 43.3% of studies were anteroposterior (Table 1). VinDr was collected on multiple scanners at two Vietnamese hospitals and selected adult posteroanterior radiographs [@shih2019rsna; @nguyen2022vindr]. Case selection, projection, acquisition and reader instructions changed together. Because no films were read under both annotation protocols, the share of the recall loss due to any one of these differences remains unidentified.
+
 Label definitions and population differences remain harder to separate.
 Some strict false positives overlapped other annotated findings, making target
 mismatch a plausible contributor, but overlap does not establish clinical
@@ -1215,12 +988,7 @@ different sites, populations and reference definitions, so these factors remain
 confounded. Merging labels after seeing the outcome would not resolve that
 problem.
 
-Finally, YOLO11s combined higher measured throughput and a smaller parameter
-count with lower AP in these experiments. These are implementation-specific
-trade-offs on one machine, not general properties of detector families or
-clinical workflow benefits. The results identify limits of the current
-predictions and questions for a separately evaluated repair study; they do
-not select a model for clinical use.
+The comparison therefore applies to the two fitted pipelines on these images. Determining the effect of the training recipe itself would require varying it within each detector under matched data and evaluation.
 
 ## 6. Limitations
 
@@ -1313,22 +1081,9 @@ unresolved in the reporting crosswalk.
 
 ## 7. Conclusion
 
-Both detectors lost substantial performance on VinDr-CXR, even though Faster
-R-CNN retained higher mean AP. Changing the confidence cutoff alone could not
-restore internal-level recall within the specified false-positive budget.
-Recall was limited both by the score order and by how many reference objects
-the saved boxes could cover in a one-to-one matching. Changing the former does
-not remove the latter limit.
+At one false positive per four images, even the best retrospective cutoff recovered only 8.6% of VinDr reference boxes for Faster R-CNN and 3.4% for YOLO11s. Faster R-CNN retained compatible boxes for many more findings than its cutoff could admit. YOLO11s had fewer compatible boxes to draw on. A useful model repair would have to change which boxes survive or where true detections rank, then demonstrate the gain on independent images.
 
-The shared-annotation method extends this analysis by asking how the same
-hypothetical reference changes affect every detector run. The bounds quantify
-sensitivity to specified annotation edits, while the exact shared-deletion
-ranges reveal dependence that separate FROC curves cannot provide. Together,
-these analyses make the study more informative than an
-accuracy comparison: they show what can be recovered from existing predictions
-and how that assessment depends on the references. They do not identify the
-clinical cause of the external failure, establish equivalent targets across
-datasets, or demonstrate a repair that generalizes to new patients.
+The shared-deletion calculation answers a separate question about evaluation. With the same two VinDr boxes omitted for both models, the observed recall advantage ranged from 3.66 to 5.81 percentage points at this budget. Ordinary FROC curves do not identify which reference objects drive that range. The result is conditional on these images, annotations, trained pipelines and matching rule. The clinical source of the external loss remains unresolved.
 
 ## 8. Declarations
 
@@ -1380,6 +1135,8 @@ no public checkpoint download is provided. Reproduction using the exact trained
 checkpoints requires access to those unpublished files. The public repository
 supports portable code and aggregate-artifact verification without them.
 
+For aggregate verification, the repository supplies the numerical claim manifest and its source locators, the version lock and the exact FROC, repairability and annotation-change configurations. The scientific environment uses Python 3.11, PyTorch 2.6.0, Torchvision 0.21.0, Ultralytics 8.4.110 and pycocotools 2.0.11. The README distinguishes rebuilding the public tables from recomputing matches on the restricted prediction bundles and from regenerating those predictions with the original weights.
+
 **Submission version.** A public commit or archive identifier for the version
 submitted to the journal has not yet been selected.
 
@@ -1387,3 +1144,209 @@ submitted to the journal has not yet been selected.
 not involved in developing the research question, designing or conducting the
 study, interpreting the results, or planning dissemination. This study used
 previously collected datasets.
+
+## Supplementary material. Internal benchmark and supporting measurements
+
+### A1 Standardized implementation timing
+
+The primary timer starts from the same decoded uint8 RGB source image in host
+memory. It includes resize/letterbox, tensor conversion, host-to-device transfer,
+model forward, native postprocessing/NMS, source-coordinate restoration, and
+CPU extraction of boxes, scores, and labels. It excludes disk I/O and decoding.
+CUDA synchronization brackets every timed interval. The protocol uses the
+same 100 test images ranked by SHA256 of seed 17 and filename, batch 1, and
+the frozen seed-17 checkpoint per detector. Three full repetitions alternate
+detector order, each preceded by 10 warm-up images per detector. Model setup,
+fusion, reference inference, and result checking are outside the timer.
+
+The reporting machine was an ASUS ROG Strix G16 with i7-13650HX, 16 GB RAM,
+and RTX 4060 Laptop GPU (8 GB). The environment was Windows, Python 3.11.15,
+Torch 2.6.0+cu124, Torchvision 0.21.0+cu124, Ultralytics 8.4.110, CUDA 12.4,
+cuDNN 90100, and driver 610.47. Explicit inference AMP used verified float16
+convolutions for Faster R-CNN and bfloat16 for YOLO11s. Both models were
+resident; one CPU thread, disabled TF32/cuDNN benchmarking, and deterministic
+algorithms were used. The common floor was 0.001, NMS IoU 0.50, and cap 100.
+
+Timed outputs were checked against ordinary file inference using the same
+explicit AMP and postprocessing. Agreement is not claimed against the
+historical FP32 YOLO evaluation bundles, which remain unchanged. FPS divides
+timed calls by total elapsed time; median and IQR describe image latency.
+Timing repetitions are technical repeats, not independent biological or
+training replicates. Full timing conditions and raw checks are in the
+[compute record](../docs/COMPUTE_TIMING.md). Historical asymmetric timing,
+Pareto panels, training profiles, and incomplete profiler-registered operation
+counts remain supplementary and are not pooled with this timing protocol.
+
+### A2 Secondary analyses
+
+Detection-level D-ECE [@kuppers2020calibration] used post-NMS predictions at
+the 0.001 floor and the same IoU-0.50 matcher. Within the one-class stratum,
+confidence, relative center coordinates, width, and height each used five
+equal-width bins. Cells with fewer than eight detections contributed zero;
+all emitted detections remained in the weighting denominator. Thus D-ECE is
+descriptive and support/binning dependent, conditional on the emitted-detection
+population, and excludes missed targets. The existing bin/support/floor
+sensitivity and confidence-only marginal reliability plots are in
+[Supplementary Section S4](../docs/SUPPLEMENTARY.md#s4-calibration-and-exploratory-raw-score-utility).
+No calibration map was fitted; this is not clinical-risk calibration.
+
+Common corruptions, stored-array acquisition/display stress, and Grad-CAM use
+one checkpoint per detector and a fixed 300-image sample; explanation controls
+use a nested 50-image sample. Their methods and results are in
+[Supplementary Sections S5--S6](../docs/SUPPLEMENTARY.md#s5-complete-digital-corruption-and-acquisition-shift-grids).
+They describe synthetic sensitivity and score-associated maps, not external
+transportability or causal explanations. Validation-only F-beta and
+hypothetical linear-loss analyses remain in
+[Supplementary Section S3](../docs/SUPPLEMENTARY.md#s3-operating-point-and-threshold-evidence);
+their thresholds were not applied to test data. Conventional decision-curve
+analysis and clinical net benefit were not evaluated.
+
+### A3 Clean internal-testing performance
+
+Across the selected cohort,
+median nominal age was 49 years (IQR 36--60; n=4,999), 2,362 studies (47.2%)
+were encoded female and 2,638 (52.8%) male, and 2,363 (47.3%) were AP versus
+2,637 (52.7%) PA. Sex and projection had no missing or other values. Age had no
+missing tags, but all age values lacked encoded units and the single
+out-of-range value was excluded. These are descriptive cohort characteristics;
+no demographic subgroup comparison or fairness inference was performed.
+
+The unified evaluator processed 750 internal-testing images and 268 reference boxes for
+each of 10 frozen checkpoints. Both AP endpoints favored Faster R-CNN. At the
+shared score threshold of 0.25, Faster R-CNN had higher recall and F1, whereas
+YOLO11s had higher precision and slightly higher conditional localization
+among successfully matched detections. YOLO11s conditional IoU and Dice used
+only four defined seeds.
+
+Table A1. Internal-test endpoints at the shared cutoff and on ranked predictions.
+
+| Endpoint | Faster R-CNN, mean +/- SD | YOLO11s, mean +/- SD |
+|---|---:|---:|
+| Precision at 0.25 | 0.1959 +/- 0.0552 (n=5) | **0.2983 +/- 0.1691 (n=5)** |
+| Recall at 0.25 | **0.5799 +/- 0.0911 (n=5)** | 0.0955 +/- 0.0607 (n=5) |
+| F1 at 0.25 | **0.2845 +/- 0.0528 (n=5)** | 0.1427 +/- 0.0868 (n=5) |
+| Conditional matched-box IoU | 0.6749 +/- 0.0065 (n=5) | **0.6985 +/- 0.0157 (n=4)** |
+| Conditional matched-box Dice | 0.8010 +/- 0.0049 (n=5) | **0.8181 +/- 0.0111 (n=4)** |
+| mAP@0.5 | **0.3042 +/- 0.0189 (n=5)** | 0.1626 +/- 0.0162 (n=5) |
+| mAP@0.5:0.95 | **0.0995 +/- 0.0067 (n=5)** | 0.0542 +/- 0.0060 (n=5) |
+
+YOLO11s seed 271 illustrates the distinction between ranking and score scale.
+Its training losses decreased and validation mAP converged normally, while
+internal-testing AP@0.5 and AP@0.5:0.95 were 0.15872 and 0.05558, within the
+other YOLO seed range. Yet its maximum internal-testing confidence was 0.0412735.
+It therefore emitted no detection at 0.25 and contributed observed zeros to
+precision, recall, and F1; matched-box IoU and Dice were mathematically
+undefined. Its low scores changed fixed-threshold behavior without a
+corresponding AP collapse. The run remained in every analysis where its
+endpoint was defined.
+
+### A4 Shared thresholds and validation-selected operating points
+
+On the five-run official AP@0.5 curve, Faster R-CNN had higher mean
+interpolated precision at 97 of 101 recall positions, with four ties. COCO AP
+ranking does not depend on the selected single operating threshold, but
+remains conditional on the retained prediction floor and common
+evaluation/post-processing protocol. The higher YOLO11s precision at 0.25
+therefore did not imply a precision advantage at matched recall (Figure A1).
+
+![Figure A1a. Official five-run PR curves. Lines and bands show equal-run mean and sample SD, including the low-score YOLO11s run.](../results/figures/precision_recall_curves_n5_sensitivity.png)
+
+![Figure A1b. Exploratory five-run F1 versus raw threshold. Test-set maxima are descriptive and were not used for threshold selection.](../results/figures/f1_vs_threshold_n5_sensitivity.png)
+
+Historical validation selection used n=3 and chose 0.69 for Faster R-CNN and
+0.05 for YOLO11s. Applying those thresholds unchanged to five test runs gave
+precision/recall/F1 0.3624 +/- 0.0581, 0.3507 +/- 0.0463, and
+0.3511 +/- 0.0184 for Faster R-CNN, versus 0.2524 +/- 0.1418,
+0.1948 +/- 0.1110, and 0.2192 +/- 0.1233 for YOLO11s. Seed 271 also emitted
+no detection at 0.05 and contributed the declared zeros.
+
+The post-hoc validation sensitivity selected 0.70 for Faster R-CNN and 0.01
+for YOLO11s from all five validation runs. Applied unchanged to the test set,
+precision/recall/F1 was 0.3686 +/- 0.0632, 0.3388 +/- 0.0567, and
+0.3458 +/- 0.0222 for Faster R-CNN, versus 0.2631 +/- 0.0360,
+0.2925 +/- 0.0886, and 0.2657 +/- 0.0367 for YOLO11s. Faster R-CNN's mean
+precision, recall, and F1 advantages remained but weakened. Mean FP/image was
+0.2205 versus 0.3104, reversing the historical-threshold ordering. This is
+post-hoc validation sensitivity, not a prospectively frozen operating point.
+
+### A5 Internal exact-score false-positive regimes
+
+Five-run FROC sensitivity was higher for Faster R-CNN at each prespecified
+budget: 0.2776 versus 0.1799 at 0.125 FP/image, 0.3664 versus 0.2664 at 0.25,
+0.4858 versus 0.3821 at 0.5, 0.6000 versus 0.5075 at 1, and 0.6978 versus
+0.6090 at 2 (Figure A2). These are descriptive equal-run means; aligned inferential
+intervals are separately available with the transportability analysis.
+
+The 0.00001 candidate floor permits all runs to reach 1 FP/image. YOLO11s
+seed 137 nevertheless ends at 1.9907 FP/image, so the aggregate at 2 FP/image
+remains a lower-bound observation. Assigning that run the mathematical
+maximum sensitivity of 1.0 gives a YOLO11s aggregate upper bound of 0.6963,
+below Faster R-CNN's observed 0.6978. The internal ordering therefore cannot reverse
+under this bound for these frozen runs; this is not a population-level
+uncertainty statement or evidence of a terminal plateau.
+
+![Figure A2. Internal and external observed exact-score FROC, with all five runs and their candidate-floor endpoints. Curves have finite retained support at floor 0.00001 and cap 100. External YOLO11s seed 137 is floor-limited at 1 and 2 FP/image, where the missing-support bound permits reversal. Faster R-CNN cap saturation further limits support; no unrestricted frontier ordering is established.](../results/vindr_external_v1/statistics/internal_external_froc.png)
+
+### A6 Training-procedure uncertainty and conditional tests
+
+The table reports the primary training-procedure differences and separately the
+secondary checkpoint-conditional p-values. Differences are Faster R-CNN minus
+YOLO11s; the corresponding absolute endpoint estimates are reported in Section
+A3. Every row contains 750 images from 323 patient clusters. `Runs A/B`
+gives the eligible Faster R-CNN/YOLO11s trained-run counts.
+
+Table A2. Historical internal uncertainty, with distinct inferential targets.
+
+| Endpoint | Runs A/B | Conditioning | Difference (95% training-procedure CI) | Seed 271 | Holm p, conditional on observed checkpoints |
+|---|---:|---|---:|---|---:|
+| Precision at 0.25 | 5/5 | Unconditional | -0.1024 (-0.2423, 0.0553) | Both runs; YOLO contributes zero | **0.0020** |
+| Recall at 0.25 | 5/5 | Unconditional | 0.4843 (0.3830, 0.5830) | Both runs; YOLO contributes zero | **0.0014** |
+| F1 at 0.25 | 5/5 | Unconditional | 0.1419 (0.0559, 0.2290) | Both runs; YOLO contributes zero | **0.0014** |
+| Conditional IoU | 5/4 | Conditional on a matched detection | -0.0236 (-0.0585, 0.0089) | Faster defined; YOLO undefined | 0.1064 |
+| Conditional Dice | 5/4 | Conditional on a matched detection | -0.0171 (-0.0420, 0.0066) | Faster defined; YOLO undefined | 0.1064 |
+| mAP@0.5 | 5/5 | Unconditional | 0.1416 (0.1013, 0.1845) | Both ranked bundles contribute | **0.0208** |
+| mAP@0.5:0.95 | 5/5 | Unconditional | 0.0453 (0.0313, 0.0599) | Both ranked bundles contribute | **0.0342** |
+
+In Table A2, "Unconditional" means that an endpoint does not condition on a
+matched detection. All intervals still condition on the fixed training data,
+recipe, threshold policy and retained candidate support.
+
+Under the primary estimand, the recall, F1, and both AP intervals remained
+wholly above zero. Fixed-threshold precision did not: its interval crossed
+zero, so it did not support a training-procedure difference. The
+small checkpoint-conditional precision p-value instead says that the observed
+checkpoints favored YOLO11s at the common numerical cutoff across patient
+clusters. The CI and p-value address different sources of uncertainty: the bootstrap
+also includes variation between independently trained runs.
+Conditional localization excluded missed annotations and remained
+inconclusive.
+
+### A7 Standardized inference timing
+
+The matched v1 protocol measured Faster R-CNN at 20.91 FPS and YOLO11s at
+57.56 FPS. Pooled median image latencies were 47.20 and 17.29 ms, respectively
+(Figure A3). The table pools three complete 100-image repetitions per frozen
+checkpoint; dispersion is image-latency IQR, not training-run SD.
+
+Table A3. Measured implementation timing and model size on the reporting laptop.
+
+| Matched v1 metric | Faster R-CNN | YOLO11s |
+|---|---:|---:|
+| Total timed elapsed, 300 calls (s) | 14.3466 | 5.2124 |
+| FPS (300 / total elapsed) | 20.91 | 57.56 |
+| Median image latency (ms) | 47.20 | 17.29 |
+| Q1--Q3 image latency (ms) | 46.78--48.00 | 16.68--17.88 |
+| IQR image latency (ms) | 1.22 | 1.19 |
+| Total parameters | 43,256,153 | 9,428,179 |
+| Training-trainable parameters | 43,030,809 | 9,428,163 |
+
+All 600 timed-image checks agreed exactly with ordinary inference in counts,
+category labels, boxes, and scores. These are technical repetitions of one checkpoint per detector, not a new
+training-replicate analysis. The [compute record](../docs/COMPUTE_TIMING.md) provides the full protocol,
+individual repetitions and source measurements.
+
+The matched throughput ratio was 2.75 in favor of YOLO11s, which had 78% fewer
+parameters. This compares measured implementations on one machine, not
+architecture families or clinical workflow speed.
+
+![Figure A3. Matched decoded-host inference timing on the reporting laptop. Three repetitions per primary checkpoint are technical measurements; latency dispersion is not training-run uncertainty.](../results/figures/inference_timing_v1.png)

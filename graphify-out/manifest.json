@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "report/paper_build_manifest.json": {
-    "mtime": 1795528746.5103915,
-    "seen": 1795714424.2499254,
-    "ast_hash": "9a769c1b5010fa3c9699b1865a7da5d5",
+    "mtime": 1796898295.8708048,
+    "seen": 1796976632.10165,
+    "ast_hash": "e9e5eaec56935341cbee196447d9d95b",
     "semantic_hash": ""
   },
   "report/paper_pdf_qa.json": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "report/pdf/layout.lua": {
-    "mtime": 1795527948.1072688,
-    "seen": 1795714424.2499254,
-    "ast_hash": "8c0da3a85a25dd0d7471f7f3e714a96a",
+    "mtime": 1796898200.3290832,
+    "seen": 1796976632.1022422,
+    "ast_hash": "c9051773c7511bc3f6e661aacdeb2668",
     "semantic_hash": ""
   },
   "report/provenance/batch46/baseline_bindings.json": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "results/publication_artifact_manifest.json": {
-    "mtime": 1794833302.7088406,
-    "seen": 1795525012.7188742,
-    "ast_hash": "927c0f217cbb2d32d328b312f041220f",
+    "mtime": 1796976603.5450864,
+    "seen": 1796976632.1392245,
+    "ast_hash": "6f8e731a9e5854974abcb26c2b443aa2",
     "semantic_hash": ""
   },
   "results/scientific_artifact_manifest.json": {
@@ -1638,9 +1638,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795528315.3023098,
-    "seen": 1795714424.2877245,
-    "ast_hash": "f51c8c9593c434db2c60b21d2b9acba2",
+    "mtime": 1796929140.0627284,
+    "seen": 1796976632.1910315,
+    "ast_hash": "80024ed15928edae6d981b7550c2cfd5",
     "semantic_hash": ""
   },
   "RELEASE_NOTES_v2.0.0.md": {
@@ -2268,15 +2268,15 @@
     "semantic_hash": ""
   },
   "report/paper_claim_sources.yaml": {
-    "mtime": 1795525302.991005,
-    "seen": 1795714424.3037863,
-    "ast_hash": "eb943bd987771e6cab68782eeef937b7",
+    "mtime": 1796976603.5811799,
+    "seen": 1796976632.233193,
+    "ast_hash": "05f7edc2765a746685dd1422d76ac360",
     "semantic_hash": ""
   },
   "report/paper_draft.md": {
-    "mtime": 1795528314.591331,
-    "seen": 1795714424.3037863,
-    "ast_hash": "11cab3d692c106c13f1f1cc3a6b95895",
+    "mtime": 1796976616.724703,
+    "seen": 1796976632.233193,
+    "ast_hash": "b4e7198b4de1fec418a4322ac7384280",
     "semantic_hash": ""
   },
   "report/pdf/requirements.txt": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "output/pdf/rsna_vindr_article.pdf": {
-    "mtime": 1795528746.0505047,
-    "seen": 1795714424.3108783,
-    "ast_hash": "831cbdf034e639a10349f383460453e6",
+    "mtime": 1796898295.4826689,
+    "seen": 1796976632.248703,
+    "ast_hash": "d60dab326f39a6f4d058c9010352bf0b",
     "semantic_hash": ""
   },
   "report/provenance/batch52/rsna_vindr_article.pdf": {
@@ -3321,6 +3321,42 @@
     "mtime": 1794833302.639322,
     "seen": 1795525012.8104901,
     "ast_hash": "91538f24fb398688ea59517867b8633e",
+    "semantic_hash": ""
+  },
+  "scripts/evaluate_froc_support.py": {
+    "mtime": 1796976548.9719312,
+    "seen": 1796976632.1433144,
+    "ast_hash": "9b19073e81ae184513f72a9e928904da",
+    "semantic_hash": ""
+  },
+  "tests/test_froc_support_sensitivity.py": {
+    "mtime": 1796929114.4955711,
+    "seen": 1796976632.180922,
+    "ast_hash": "32ef4a984c1a67e384c23bacfe46f57f",
+    "semantic_hash": ""
+  },
+  "tests/test_shared_annotation_worked_examples.py": {
+    "mtime": 1796898175.6454446,
+    "seen": 1796976632.1853318,
+    "ast_hash": "8e2ff9e3ba5a49317aed854c858289b9",
+    "semantic_hash": ""
+  },
+  "configs/froc_support_sensitivity_v1.yaml": {
+    "mtime": 1796929084.1916199,
+    "seen": 1796976632.200789,
+    "ast_hash": "df346ced46fb193b31475664380e2d41",
+    "semantic_hash": ""
+  },
+  "report/supervisor_response_fa.html": {
+    "mtime": 1796976547.337409,
+    "seen": 1796976632.2352626,
+    "ast_hash": "a1e7fb5a734c815cd33611464c000f42",
+    "semantic_hash": ""
+  },
+  "output/pdf/supervisor_response_fa.pdf": {
+    "mtime": 1796976574.384485,
+    "seen": 1796976632.248703,
+    "ast_hash": "0ec71fdb9d8b10877c555578799c9b97",
     "semantic_hash": ""
   }
 }

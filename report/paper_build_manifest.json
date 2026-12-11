@@ -1,21 +1,21 @@
 {
   "status": "author_review_derivative_not_submission_clearance",
   "canonical_manuscript": "report/paper_draft.md",
-  "support_revision": "30ec499bce727cd1b57f49fb488d57b12890df37",
+  "support_revision": "ad1bec648ab1a6ae240d06878cf8ea40cc77208f",
   "pandoc_version": "pandoc 3.9",
   "tex_version": "pdfTeX 3.141592653-2.6-1.40.22 (TeX Live 2021/W32TeX)",
   "inputs": [
     {
       "path": "configs/paper_build.yaml",
-      "sha256": "ba3079627be60aba3ddcc351b2a7b6c80e0bf5aa182cca39fc00fe1ac99af974"
+      "sha256": "a3ee875ddc131103d1daddaa268d762f2e05f4e66b6a4036d8114b43dc9b932b"
     },
     {
       "path": "report/paper_draft.md",
-      "sha256": "1f8f9af4af4ff19d4443a2e153d3b474e99112849031765c4160861021033528"
+      "sha256": "b5ba86cfe0609581984b7e3cb6f956f1f92d99c4a884568d21351632aa512c96"
     },
     {
       "path": "report/references.bib",
-      "sha256": "88bafc4091ca824d3ffb67b8efb11d48e7d4215be0cfceaf2ab580a0f6d26dcd"
+      "sha256": "3e1c2e8492777ba08356932a1998379b614e5df9bf3ed5fd962ac5a2cebca60c"
     },
     {
       "path": "report/pdf/header.tex",
@@ -23,7 +23,7 @@
     },
     {
       "path": "report/pdf/layout.lua",
-      "sha256": "efc69dad69040216b82bdcecbb81768295954b2d1b30c8e48afb311224ff76f2"
+      "sha256": "98f00d8509e5e0b9032fdc2a6c838ebebb9caf5fe0d023258a72ac45d07f47a1"
     },
     {
       "path": "scripts/build_paper_pdf.py",
@@ -32,6 +32,18 @@
     {
       "path": "results/threshold_repairability_v2/repairability.png",
       "sha256": "220c92a28b754efc9c8dbcb2b640e2a5dabfcef8020e2adc9b8882b30595f3ce"
+    },
+    {
+      "path": "results/vindr_external_v1/statistics/frozen_threshold_transport.png",
+      "sha256": "a16570845ab8a730531b89e77887744814173eb96190ef3d891c567ea4ecfa17"
+    },
+    {
+      "path": "results/froc_annotation_v1/domain_gap_certificates.png",
+      "sha256": "c67457a3dae350eb9137816b34509248337fb7ca204360c4393a98cc15d4c3a0"
+    },
+    {
+      "path": "results/froc_annotation_v1/shared_deletion_ranges.png",
+      "sha256": "695c67ef762ea5900e1bd9640d6e1301792fefa742f4a6bf1f06d1189ca7b446"
     },
     {
       "path": "results/figures/precision_recall_curves_n5_sensitivity.png",
@@ -48,24 +60,12 @@
     {
       "path": "results/figures/inference_timing_v1.png",
       "sha256": "e81405603abd8156d56e5096849c2aad864d0b4b622ed055c01d9f49d4fefd39"
-    },
-    {
-      "path": "results/vindr_external_v1/statistics/frozen_threshold_transport.png",
-      "sha256": "a16570845ab8a730531b89e77887744814173eb96190ef3d891c567ea4ecfa17"
-    },
-    {
-      "path": "results/froc_annotation_v1/domain_gap_certificates.png",
-      "sha256": "c67457a3dae350eb9137816b34509248337fb7ca204360c4393a98cc15d4c3a0"
-    },
-    {
-      "path": "results/froc_annotation_v1/shared_deletion_ranges.png",
-      "sha256": "695c67ef762ea5900e1bd9640d6e1301792fefa742f4a6bf1f06d1189ca7b446"
     }
   ],
   "output": {
     "path": "output/pdf/rsna_vindr_article.pdf",
-    "sha256": "4a82eca871a6fe2c4e1b60fcabc990018ec4edf29d9fd75bd91662287e13ce16",
-    "size_bytes": 1316380
+    "sha256": "1fc113281d5f14592a5dccb91908c7dc554ff34f6aa16f8ce1b344b3a955227f",
+    "size_bytes": 1336218
   },
   "reproduction": "python -m scripts.build_paper_pdf --config configs/paper_build.yaml",
   "note": "PDF timestamps/tool versions can change byte hashes; scientific content comes only from the canonical source."

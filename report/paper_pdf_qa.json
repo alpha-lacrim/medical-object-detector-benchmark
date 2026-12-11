@@ -1,181 +1,204 @@
 {
   "pdf": "output/pdf/rsna_vindr_article.pdf",
-  "sha256": "4a82eca871a6fe2c4e1b60fcabc990018ec4edf29d9fd75bd91662287e13ce16",
-  "page_count": 24,
+  "sha256": "1fc113281d5f14592a5dccb91908c7dc554ff34f6aa16f8ce1b344b3a955227f",
+  "page_count": 27,
   "pages": [
     {
       "page": 1,
-      "text_characters": 3646,
+      "text_characters": 3758,
+      "embedded_images": 0,
+      "links": 2,
+      "rotation": 0
+    },
+    {
+      "page": 2,
+      "text_characters": 4537,
+      "embedded_images": 0,
+      "links": 9,
+      "rotation": 0
+    },
+    {
+      "page": 3,
+      "text_characters": 4162,
+      "embedded_images": 0,
+      "links": 18,
+      "rotation": 0
+    },
+    {
+      "page": 4,
+      "text_characters": 3717,
+      "embedded_images": 0,
+      "links": 4,
+      "rotation": 0
+    },
+    {
+      "page": 5,
+      "text_characters": 4846,
       "embedded_images": 0,
       "links": 3,
       "rotation": 0
     },
     {
-      "page": 2,
-      "text_characters": 4759,
-      "embedded_images": 0,
-      "links": 10,
-      "rotation": 0
-    },
-    {
-      "page": 3,
-      "text_characters": 4699,
-      "embedded_images": 0,
-      "links": 20,
-      "rotation": 0
-    },
-    {
-      "page": 4,
-      "text_characters": 3529,
-      "embedded_images": 0,
-      "links": 1,
-      "rotation": 0
-    },
-    {
-      "page": 5,
-      "text_characters": 4937,
-      "embedded_images": 0,
-      "links": 6,
-      "rotation": 0
-    },
-    {
       "page": 6,
-      "text_characters": 5092,
+      "text_characters": 5295,
       "embedded_images": 0,
-      "links": 6,
+      "links": 8,
       "rotation": 0
     },
     {
       "page": 7,
-      "text_characters": 4992,
+      "text_characters": 5374,
       "embedded_images": 0,
-      "links": 5,
+      "links": 6,
       "rotation": 0
     },
     {
       "page": 8,
-      "text_characters": 4905,
+      "text_characters": 4525,
       "embedded_images": 0,
       "links": 5,
       "rotation": 0
     },
     {
       "page": 9,
-      "text_characters": 4951,
+      "text_characters": 5159,
       "embedded_images": 0,
       "links": 1,
       "rotation": 0
     },
     {
       "page": 10,
-      "text_characters": 2867,
+      "text_characters": 2326,
       "embedded_images": 1,
-      "links": 0,
+      "links": 1,
       "rotation": 0
     },
     {
       "page": 11,
-      "text_characters": 1159,
-      "embedded_images": 2,
+      "text_characters": 3323,
+      "embedded_images": 0,
       "links": 0,
       "rotation": 0
     },
     {
       "page": 12,
-      "text_characters": 2649,
+      "text_characters": 2464,
       "embedded_images": 1,
       "links": 0,
       "rotation": 0
     },
     {
       "page": 13,
-      "text_characters": 2961,
+      "text_characters": 3347,
       "embedded_images": 0,
       "links": 1,
       "rotation": 0
     },
     {
       "page": 14,
-      "text_characters": 2044,
+      "text_characters": 1893,
       "embedded_images": 1,
       "links": 0,
       "rotation": 0
     },
     {
       "page": 15,
-      "text_characters": 2583,
+      "text_characters": 2818,
       "embedded_images": 1,
       "links": 0,
       "rotation": 0
     },
     {
       "page": 16,
-      "text_characters": 4348,
+      "text_characters": 3994,
       "embedded_images": 0,
-      "links": 0,
+      "links": 1,
       "rotation": 0
     },
     {
       "page": 17,
-      "text_characters": 3258,
+      "text_characters": 5089,
       "embedded_images": 0,
-      "links": 0,
+      "links": 1,
       "rotation": 0
     },
     {
       "page": 18,
-      "text_characters": 3093,
-      "embedded_images": 1,
-      "links": 1,
+      "text_characters": 5462,
+      "embedded_images": 0,
+      "links": 2,
       "rotation": 0
     },
     {
       "page": 19,
-      "text_characters": 2732,
-      "embedded_images": 1,
-      "links": 0,
+      "text_characters": 4511,
+      "embedded_images": 0,
+      "links": 2,
       "rotation": 0
     },
     {
       "page": 20,
-      "text_characters": 5252,
-      "embedded_images": 0,
-      "links": 1,
-      "rotation": 0
-    },
-    {
-      "page": 21,
-      "text_characters": 5513,
-      "embedded_images": 0,
-      "links": 0,
-      "rotation": 0
-    },
-    {
-      "page": 22,
-      "text_characters": 3809,
+      "text_characters": 4595,
       "embedded_images": 0,
       "links": 6,
       "rotation": 0
     },
     {
+      "page": 21,
+      "text_characters": 3381,
+      "embedded_images": 0,
+      "links": 3,
+      "rotation": 0
+    },
+    {
+      "page": 22,
+      "text_characters": 1256,
+      "embedded_images": 2,
+      "links": 0,
+      "rotation": 0
+    },
+    {
       "page": 23,
-      "text_characters": 4541,
+      "text_characters": 2484,
+      "embedded_images": 1,
+      "links": 0,
+      "rotation": 0
+    },
+    {
+      "page": 24,
+      "text_characters": 2359,
+      "embedded_images": 0,
+      "links": 1,
+      "rotation": 0
+    },
+    {
+      "page": 25,
+      "text_characters": 198,
+      "embedded_images": 1,
+      "links": 0,
+      "rotation": 0
+    },
+    {
+      "page": 26,
+      "text_characters": 4523,
       "embedded_images": 0,
       "links": 25,
       "rotation": 0
     },
     {
-      "page": 24,
-      "text_characters": 2931,
+      "page": 27,
+      "text_characters": 3468,
       "embedded_images": 0,
-      "links": 15,
+      "links": 18,
       "rotation": 0
     }
   ],
-  "internal_links": 41,
+  "internal_links": 45,
   "external_uris": [
+    "https://doi.org/10.1007/978-3-030-01234-2_31",
     "https://doi.org/10.1007/978-3-031-72664-4_11",
     "https://doi.org/10.1007/978-3-319-10602-1_48",
+    "https://doi.org/10.1007/s10278-019-00228-w",
     "https://doi.org/10.1038/s41592-023-02150-0",
     "https://doi.org/10.1038/s41597-022-01498-w",
     "https://doi.org/10.1038/s41598-024-52156-7",
@@ -196,19 +219,21 @@
     "https://doi.org/10.48550/arXiv.2011.10772",
     "https://doi.org/10.48550/arXiv.2011.14999",
     "https://github.com/Alpha-lacrim/medical-object-detector-benchmark",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/COMPUTE_TIMING.md",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/FROC_ANNOTATION_METHOD_V1.md",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s1-cohort-split-and-provenance-records",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s10-yolo-numerical-inference-path-sensitivity",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s11-post-hoc-external-generalization-analysis",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s12-controlled-external-failure-diagnostic",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s13-fixed-output-threshold-repairability",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s3-operating-point-and-threshold-evidence",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s4-calibration-and-exploratory-raw-score-utility",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s5-complete-digital-corruption-and-acquisition-shift-grids",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s8-decisions-limitations-and-reproduction",
-    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/30ec499bce727cd1b57f49fb488d57b12890df37/docs/SUPPLEMENTARY.md#s9-frozen-external-testing-and-transportability",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/COMPUTE_TIMING.md",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/FROC_ANNOTATION_METHOD_V1.md",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/FROC_SUPPORT_SENSITIVITY_V1.md",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPERVISOR_METHOD_CHECKS.md",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s1-cohort-split-and-provenance-records",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s10-yolo-numerical-inference-path-sensitivity",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s11-post-hoc-external-generalization-analysis",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s12-controlled-external-failure-diagnostic",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s13-fixed-output-threshold-repairability",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s3-operating-point-and-threshold-evidence",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s4-calibration-and-exploratory-raw-score-utility",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s5-complete-digital-corruption-and-acquisition-shift-grids",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s8-decisions-limitations-and-reproduction",
+    "https://github.com/alpha-lacrim/medical-object-detector-benchmark/blob/ad1bec648ab1a6ae240d06878cf8ea40cc77208f/docs/SUPPLEMENTARY.md#s9-frozen-external-testing-and-transportability",
     "https://github.com/ultralytics/ultralytics/blob/v8.4.110/ultralytics/cfg/models/11/yolo11.yaml",
     "https://openaccess.thecvf.com/content/WACV2025/html/Llerena_Noise-Aware_Evaluation_of_Object_Detectors_WACV_2025_paper.html",
     "https://people.duke.edu/~aa88/matchingconference/Klaus.pdf",
